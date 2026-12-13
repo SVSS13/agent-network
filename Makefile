@@ -2,7 +2,7 @@ PYTHON := $(shell command -v python3.13 || command -v python3.12 || command -v p
 VENV_BIN := .venv/bin
 COMPOSE := $(shell docker compose version >/dev/null 2>&1 && echo "docker compose" || echo "docker-compose")
 
-.PHONY: setup up down seed api worker agents web eval review-labels heldout eval-heldout bench test check-env route-all
+.PHONY: setup up down seed api worker agents web eval review-labels heldout eval-heldout bench test test-live check-env route-all
 
 setup:
 	$(PYTHON) -m venv .venv
@@ -67,6 +67,9 @@ bench:
 
 test:
 	$(VENV_BIN)/pytest
+
+test-live:
+	$(VENV_BIN)/pytest -m live
 
 route-all:
 	$(VENV_BIN)/python scripts/route_all.py

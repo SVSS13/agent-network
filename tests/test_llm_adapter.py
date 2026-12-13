@@ -303,3 +303,27 @@ def test_gemini_raises_rate_limit_when_exhausted():
             system_prompt="Judge strictly.",
             prompt_version="judge_v1",
         )
+
+
+@pytest.mark.live
+def test_live_gemini_embed_and_judge_smoke():
+    """Live Gemini API smoke test (skipped by default; run via `make test-live`)."""
+    from app.llm.gemini import get_llm_client
+    from app.routing.judge import load_judge_prompt
+
+    client = get_llm_client()
+    vecs = client.embed(["5% off all deliveries on Diwali."])
+    assert len(vecs) == 1
+    assert len(vecs[0]) == 768
+    assert pytest.approx(float(np.linalg.norm(vecs[0])), abs=1e-4) == 1.0
+
+    res = client.judge(
+        _sample_post(),
+        _sample_candidates(),
+        system_prompt=load_judge_prompt("judge_v1"),
+        prompt_version="judge_v1",
+    )
+    assert res.thoughts_tokens == 0
+    by_id = {item.agent_id: item for item in res.results}
+    assert by_id["phonepe"].relevant is True
+    assert by_id["bajaj_auto"].relevant is False

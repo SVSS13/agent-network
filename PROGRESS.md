@@ -54,3 +54,7 @@
 ## Fresh-Clone Fix — Task 6 (Recorded Embeddings & `post_01` Judge Fixtures + Offline Stubs)
 - Recorded real L2-normalized 768-d embeddings for all 40 profiles and 50 posts into [tests/fixtures/embeddings.npz](tests/fixtures/embeddings.npz) + [tests/fixtures/embeddings_index.json](tests/fixtures/embeddings_index.json) (vectors only, zero secrets) and recorded real `post_01` judge decisions into [tests/fixtures/post_01_judge.json](tests/fixtures/post_01_judge.json).
 - Added `StubEmbedder` and `StubLLM` in [tests/fixtures/stubs.py](tests/fixtures/stubs.py) and wired [tests/conftest.py](tests/conftest.py) to seed `<POSTGRES_DB>_test` with all 40 agents, 50 posts, recorded embeddings, and deterministically routed `post_01` (PhonePe & HDFC Bank notified; Bajaj Auto rejected at retrieval) with zero Gemini calls.
+
+## Fresh-Clone Fix — Task 7 (`@pytest.mark.live` & `make test-live`)
+- Registered the `live` marker and configured `addopts = -m "not live"` in [pytest.ini](pytest.ini) so live Gemini tests are skipped by default during `make test`.
+- Added `make test-live` (`pytest -m live`) in [Makefile](Makefile) and tagged `test_live_gemini_embed_and_judge_smoke` in [tests/test_llm_adapter.py](tests/test_llm_adapter.py) with `@pytest.mark.live`.
