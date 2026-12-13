@@ -36,3 +36,6 @@
 
 ## Fresh-Clone Fix — Task 1 (Postgres TCP Healthcheck)
 - Updated `docker-compose.yml` Postgres healthcheck to `pg_isready -h 127.0.0.1 -U ${POSTGRES_USER:-agentnet} -d ${POSTGRES_DB:-agentnet}` so it probes TCP and cannot report healthy during the Unix-socket-only init phase; kept the Redis healthcheck unchanged.
+
+## Fresh-Clone Fix — Task 2 (`make up` Health Wait Loop)
+- Updated `Makefile` `up` target to run `$(COMPOSE) up -d` and poll both `agentnet-postgres` and `agentnet-redis` health status for up to 90s (compatible with both `docker compose` and `docker-compose`), printing a clear timeout error with service statuses if 90s elapses.

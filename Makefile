@@ -16,6 +16,21 @@ setup:
 
 up:
 	$(COMPOSE) up -d
+	@echo "Waiting for Postgres and Redis to become healthy (timeout 90s)..."
+	@deadline=$$(( $$(date +%s) + 90 )); \
+	while true; do \
+		pg=$$(docker inspect -f '{{.State.Health.Status}}' agentnet-postgres 2>/dev/null || echo starting); \
+		rd=$$(docker inspect -f '{{.State.Health.Status}}' agentnet-redis 2>/dev/null || echo starting); \
+		if [ "$$pg" = "healthy" ] && [ "$$rd" = "healthy" ]; then \
+			echo "Postgres and Redis are healthy."; \
+			break; \
+		fi; \
+		if [ $$(date +%s) -ge $$deadline ]; then \
+			echo "ERROR: Timed out after 90s waiting for Docker services (postgres=$$pg, redis=$$rd). Run '$(COMPOSE) ps' and '$(COMPOSE) logs' to inspect."; \
+			exit 1; \
+		fi; \
+		sleep 2; \
+	done
 
 down:
 	$(COMPOSE) down
