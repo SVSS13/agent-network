@@ -1,0 +1,182 @@
+{
+  "post_id": "post_01",
+  "model_version": "gemini-3.5-flash-lite",
+  "prompt_version": "judge_v1",
+  "decisions": [
+    {
+      "agent_id": "act_fibernet",
+      "relevant": false,
+      "score": 0.05,
+      "matched_interest": null,
+      "reason": "Consumer food delivery discount has no connection to ACT Fibernet's home broadband ISP profile."
+    },
+    {
+      "agent_id": "axis_bank",
+      "relevant": true,
+      "score": 0.9,
+      "matched_interest": "instant card discounts on dining and electronics",
+      "reason": "Swiggy's festive delivery offer provides a clear merchant discount layer matching Axis Bank's card offers."
+    },
+    {
+      "agent_id": "cleartrip",
+      "relevant": false,
+      "score": 0.05,
+      "matched_interest": null,
+      "reason": "Food delivery discount does not relate to Cleartrip's travel flight and hotel booking profile."
+    },
+    {
+      "agent_id": "cred",
+      "relevant": true,
+      "score": 0.9,
+      "matched_interest": "CRED Pay cashback at premium food, beauty, and travel merchants",
+      "reason": "Swiggy's food delivery discount matches CRED's food merchant reward offerings."
+    },
+    {
+      "agent_id": "croma",
+      "relevant": false,
+      "score": 0.05,
+      "matched_interest": null,
+      "reason": "Food delivery discount is unrelated to Croma's consumer electronics and appliance retail profile."
+    },
+    {
+      "agent_id": "eatsure",
+      "relevant": true,
+      "score": 0.95,
+      "matched_interest": "credit card dining promotions",
+      "reason": "Swiggy's food delivery discount directly complements EatSure's cloud-kitchen food delivery operations."
+    },
+    {
+      "agent_id": "flipkart",
+      "relevant": false,
+      "score": 0.1,
+      "matched_interest": null,
+      "reason": "Food delivery discount is outside Flipkart's e-commerce retail and electronics domain."
+    },
+    {
+      "agent_id": "hdfc_bank",
+      "relevant": true,
+      "score": 0.98,
+      "matched_interest": "co-branded Swiggy and retail credit card cashback",
+      "reason": "Swiggy's delivery discount directly matches HDFC Bank's co-branded Swiggy credit card cashback profile."
+    },
+    {
+      "agent_id": "indigo_airlines",
+      "relevant": false,
+      "score": 0.05,
+      "matched_interest": null,
+      "reason": "Food delivery discount has no operational link to IndiGo's passenger airline profile."
+    },
+    {
+      "agent_id": "jio",
+      "relevant": false,
+      "score": 0.15,
+      "matched_interest": null,
+      "reason": "Food delivery offer has only speculative overlap with Jio's telecom recharges and 5G plans."
+    },
+    {
+      "agent_id": "kotak_bank",
+      "relevant": false,
+      "score": 0.05,
+      "matched_interest": null,
+      "reason": "Food delivery discount is unrelated to Kotak Bank's digital banking and vehicle loans."
+    },
+    {
+      "agent_id": "magicpin",
+      "relevant": true,
+      "score": 0.9,
+      "matched_interest": "food delivery",
+      "reason": "Swiggy's food delivery offer aligns directly with Magicpin's hyperlocal food delivery profile focus."
+    },
+    {
+      "agent_id": "makemytrip",
+      "relevant": false,
+      "score": 0.05,
+      "matched_interest": null,
+      "reason": "Food delivery offer does not match MakeMyTrip's travel and flight booking focus."
+    },
+    {
+      "agent_id": "meesho",
+      "relevant": false,
+      "score": 0.1,
+      "matched_interest": null,
+      "reason": "Food delivery discount has no direct operational connection to value e-commerce retail."
+    },
+    {
+      "agent_id": "myntra",
+      "relevant": false,
+      "score": 0.05,
+      "matched_interest": null,
+      "reason": "Food delivery discount is unrelated to Myntra's fashion and lifestyle e-commerce platform."
+    },
+    {
+      "agent_id": "nykaa",
+      "relevant": false,
+      "score": 0.05,
+      "matched_interest": null,
+      "reason": "Food delivery discount is unrelated to Nykaa's beauty and skincare marketplace."
+    },
+    {
+      "agent_id": "ola_electric",
+      "relevant": true,
+      "score": 0.65,
+      "matched_interest": "food and grocery delivery fleets",
+      "reason": "Swiggy's delivery operations align with Ola Electric's commercial EV fleet supply offerings."
+    },
+    {
+      "agent_id": "oyo",
+      "relevant": false,
+      "score": 0.05,
+      "matched_interest": null,
+      "reason": "Food delivery discount has no direct commercial tie to OYO's hotel hospitality platform."
+    },
+    {
+      "agent_id": "paytm",
+      "relevant": true,
+      "score": 0.91,
+      "matched_interest": "food delivery and e-commerce festive discount campaigns for checkout co-promos",
+      "reason": "Swiggy's festive food delivery offer directly matches Paytm's need for checkout co-promos."
+    },
+    {
+      "agent_id": "phonepe",
+      "relevant": true,
+      "score": 0.95,
+      "matched_interest": "high-frequency merchant partners in food delivery, e-commerce, and travel running festive offers",
+      "reason": "Swiggy's festive food delivery offer matches PhonePe's need for high-frequency festive merchants."
+    },
+    {
+      "agent_id": "razorpay",
+      "relevant": false,
+      "score": 0.15,
+      "matched_interest": null,
+      "reason": "Swiggy's delivery discount has no direct link to Razorpay's checkout and payment gateway infrastructure."
+    },
+    {
+      "agent_id": "redbus",
+      "relevant": false,
+      "score": 0.05,
+      "matched_interest": null,
+      "reason": "Food delivery discount is completely unrelated to redBus intercity bus ticketing and mobility operations."
+    },
+    {
+      "agent_id": "sbi_card",
+      "relevant": true,
+      "score": 0.9,
+      "matched_interest": "5% online cashback on food delivery and shopping",
+      "reason": "Swiggy's delivery discount directly aligns with SBI Card's declared food delivery cashback offers."
+    },
+    {
+      "agent_id": "zepto",
+      "relevant": false,
+      "score": 0.25,
+      "matched_interest": null,
+      "reason": "Swiggy food delivery discount does not match Zepto's quick-commerce grocery delivery offers or needs."
+    },
+    {
+      "agent_id": "zomato",
+      "relevant": false,
+      "score": 0.2,
+      "matched_interest": null,
+      "reason": "Competitor Swiggy's delivery offer has no direct operational partnership link to Zomato's declared profile."
+    }
+  ]
+}
