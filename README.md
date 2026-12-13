@@ -52,7 +52,7 @@ flowchart TD
 ## Quick Start (Fresh Clone)
 
 ### 1. Create Environment Files (Never Commit `.env`)
-Copy the templates and fill in your local secrets in `.env` (`GEMINI_API_KEY`, `POSTGRES_PASSWORD`, `DATABASE_URL`, `ADMIN_API_KEY`, and optional `DATA_ENCRYPTION_KEY`). `frontend/.env` holds only `VITE_API_BASE_URL` (zero secrets in the JS bundle; admin actions authenticate via `POST /auth/login` using an `HttpOnly`, `SameSite=Lax`, AES-256-GCM encrypted session cookie):
+Copy the templates and fill in your local secrets in `.env` (`GEMINI_API_KEY`, `POSTGRES_PASSWORD`, `DATABASE_URL`, `ADMIN_API_KEY`, and optional `DATA_ENCRYPTION_KEY`). `frontend/.env` holds only `VITE_API_BASE_URL=http://localhost:8000` (zero secrets in the JS bundle; admin actions authenticate via `POST /auth/login` using an `HttpOnly`, `SameSite=Lax`, AES-256-GCM encrypted session cookie):
 
 ```zsh
 cp .env.example .env
@@ -60,16 +60,11 @@ cp frontend/.env.example frontend/.env
 chmod 600 .env frontend/.env
 ```
 
-Verify all required keys are populated (prints status only, never values):
-
-```zsh
-make check-env
-```
-
-### 2. Install Dependencies, Start Infra & Seed Data
+### 2. Install Dependencies, Verify Env, Start Infra & Seed Data
 
 ```zsh
 make setup     # Creates Python 3.13 .venv, installs requirements.txt + frontend npm deps
+make check-env # Confirms all required keys in .env and frontend/.env are set (prints status only)
 make up        # Starts Postgres+pgvector (:5432) and Redis (:6379) via Docker Compose
 make seed      # Applies SQL migrations, loads 40 agents + 50 posts, batch-embeds profiles once
 ```
@@ -100,8 +95,12 @@ make agents
 | `make agents` | Run simulated agents polling inboxes and posting Gemini LLM-drafted replies |
 | `make route-all` | Route all pending posts sequentially with pacing, then run simulated agents |
 | `make web` | Run Vite dev server on `:5173` |
-| `make eval` | Run paced evaluation on `data/eval.csv` -> `data/eval_latest.json` |
-| `make test` | Run full `pytest` suite (53 unit, DB, API, security, and adversarial tests) |
+| `make eval` | Run paced evaluation (`data/eval.reviewed.csv` if present, else `data/eval.csv`) -> `data/eval_latest.json` |
+| `make review-labels` | Interactively review `data/eval.csv` labels and save progress to `data/eval.reviewed.csv` |
+| `make heldout` | Interactively create and blind-label a new held-out post (`data/heldout_posts.json`, `data/heldout_eval.csv`) |
+| `make eval-heldout` | Run the frozen pipeline on held-out posts -> `data/heldout_latest.json` |
+| `make bench` | Benchmark `pgvector` HNSW top-20 query latency on synthetic 768-d vectors -> `data/bench_latest.json` |
+| `make test` | Run full `pytest` suite (unit, DB, API, security, eval, held-out, and adversarial tests) |
 
 One-command CLI walkthrough of the canonical Swiggy Diwali flow:
 ```zsh

@@ -103,7 +103,7 @@ export function Metrics() {
           label="Avg Cost / Post"
           value={m.avg_cost_per_post_usd}
           format={(v) => `$${v.toFixed(6)}`}
-          sublabel={`total: $${m.total_cost_usd.toFixed(4)}`}
+          sublabel={`total $${m.total_cost_usd.toFixed(4)} · full funnel (~20-25 cands, incl. $0 skips)`}
         />
       </div>
 

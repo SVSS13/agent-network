@@ -66,9 +66,15 @@ def check_file(label: str, path: Path, required: list[str]) -> list[str]:
 
 def main() -> int:
     missing_backend = check_file("Backend .env", PROJECT_ROOT / ".env", BACKEND_REQUIRED)
-    missing_frontend = check_file(
-        "Frontend .env", PROJECT_ROOT / "frontend" / ".env", FRONTEND_REQUIRED
-    )
+    frontend_env_path = PROJECT_ROOT / "frontend" / ".env"
+    missing_frontend = check_file("Frontend .env", frontend_env_path, FRONTEND_REQUIRED)
+    if frontend_env_path.exists():
+        fe_keys = parse_env_keys(frontend_env_path)
+        if "VITE_ADMIN_KEY" in fe_keys:
+            print(
+                "[WARN] Frontend .env still defines deprecated VITE_ADMIN_KEY; "
+                "remove that line (admin auth now uses HttpOnly cookies via POST /auth/login)."
+            )
 
     if missing_backend or missing_frontend:
         return 1

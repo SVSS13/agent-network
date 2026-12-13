@@ -387,7 +387,7 @@ def main() -> int:
 
     injection_fp = sum(1 for fp in false_positives if fp["post_id"] == "post_48")
     total_cost = round(sum(costs_usd), 6)
-    avg_cost = round(total_cost / len(costs_usd), 6) if costs_usd else 0.0
+    avg_cost = round(total_cost / len(sorted_post_ids), 6) if sorted_post_ids else 0.0
 
     report = {
         "generated_at": datetime.now(timezone.utc).isoformat(),

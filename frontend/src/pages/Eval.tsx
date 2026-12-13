@@ -150,6 +150,11 @@ export function Eval() {
               {report.operational.avg_output_tokens_per_post.toFixed(0)} out /{' '}
               {report.operational.avg_thoughts_tokens_per_post.toFixed(0)} think
             </div>
+            <div className="pt-1 font-sans text-[11px] text-slate-300">
+              Mean shadow judge cost across {report.dataset.posts} eval posts (
+              {(report.dataset.pairs / Math.max(1, report.dataset.posts)).toFixed(0)} labeled
+              candidates/post; same unit prices as Metrics, which routes ~20–25 retrieved candidates).
+            </div>
           </div>
         </div>
       </div>

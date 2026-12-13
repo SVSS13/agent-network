@@ -19,3 +19,8 @@
   - `N=5,000`: index build `2.90s`, p50 `3.211ms`, p95 `4.006ms`
   - `N=20,000`: index build `36.17s`, p50 `4.633ms`, p95 `5.869ms`
 - Explicitly documented in script output, JSON report, and [README.md](README.md) that synthetic vectors measure latency only, not retrieval recall.
+
+## Task 4 — Cleanups (VITE_ADMIN_KEY, Cost Alignment, README Setup Verification)
+- Verified zero `VITE_ADMIN_KEY` references remain in `frontend/`, `frontend/.env.example`, or [README.md](README.md); added a non-printing deprecation warning in [scripts/check_env.py](scripts/check_env.py) if `VITE_ADMIN_KEY` is still present in local `frontend/.env` (without reading/printing any secret values or modifying real `.env` files).
+- Aligned cost-per-post denominators across [scripts/eval.py](scripts/eval.py) and [app/api/metrics.py](app/api/metrics.py) (both average shadow LLM judge cost over evaluated/processed posts using identical `config.yaml` unit prices) and added explicit one-line explanations on [frontend/src/pages/Metrics.tsx](frontend/src/pages/Metrics.tsx) and [frontend/src/pages/Eval.tsx](frontend/src/pages/Eval.tsx) clarifying why full-funnel live routing (~20–25 retrieved candidates/post) costs more per post than offline eval (8 labeled candidates/post).
+- Audited and updated [README.md](README.md) setup order (`make setup` before `make check-env`), all `Makefile` targets (`review-labels`, `heldout`, `eval-heldout`, `bench`), env files, and Docker/API/web ports (`5432`, `6379`, `8000`, `5173`).
