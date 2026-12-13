@@ -65,3 +65,12 @@
 
 ## Fresh-Clone Fix — Task C (README & Project Docs Alignment)
 - Updated [README.md](README.md) and [PROJECT_DOCUMENT.md](PROJECT_DOCUMENT.md) setup order to `make setup && make check-env && make up && make seed && make test`, marked `.venv/bin/python scripts/route_post.py post_01` as optional (uses live Gemini quota), added `make test-live`, and updated all test counts to **60 offline tests** (+ 1 opt-in live test).
+
+## Final Wrap-Up — Task 1 (Rebuild Dev Database — STOPPED)
+- Checked `docker ps` compose project labels and found `agentnet-postgres` and `agentnet-redis` are currently owned by leftover compose project `an-test` (`/tmp/an-test`) rather than `agent-network`.
+- Stopped Task 1 immediately per instructions without touching containers, volumes, or dev DB.
+
+## Final Wrap-Up — Task 2 (Docs Alignment)
+- Verified real test count via `make test`: **60 offline tests (+1 opt-in live test via `make test-live`)** (`61` collected, `60 passed, 1 deselected`).
+- Updated [README.md](README.md) and [PROJECT_DOCUMENT.md](PROJECT_DOCUMENT.md) with: exact test counts everywhere, measured warm-cache setup-time wording (`28.8 s`), explicit `"in-sample, on 160 draft labels"` + `"not run yet"` held-out caveats beside every F1/precision/recall figure (zero `"hand-labeled"` occurrences), and the **Interviewer Quick Start** section in [README.md](README.md).
+- Confirmed **Known Limitations** in [README.md](README.md) and [docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md) are present and consistent.

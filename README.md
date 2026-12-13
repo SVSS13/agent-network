@@ -49,10 +49,37 @@ flowchart TD
 
 ---
 
-## Quick Start (Fresh Clone)
+## Interviewer Quick Start
+
+- **Prerequisites:** Docker + Docker Compose v2, Python 3.12 or 3.13 (with `venv`), Node.js 18+, and one free-tier Gemini API key from Google AI Studio.
+- **Expected setup time:** about 30 seconds on a machine with warm Docker/pip/npm caches (measured from a fresh clone: `make setup && make check-env && make up && make seed && make test` = 28.8 s); a first-time install takes longer.
+- **Ports used:** Postgres+`pgvector` `5432`, Redis `6379`, FastAPI API `8000`, React dashboard `5173`.
+- **Environment files:** fill in your local secrets in `.env` (`GEMINI_API_KEY`, `POSTGRES_PASSWORD`, `DATABASE_URL`, `ADMIN_API_KEY`). `frontend/.env` needs only `VITE_API_BASE_URL=http://localhost:8000` (no secrets in browser JS); admin write actions use the **Admin Sign In** cookie login in the top bar with your own `ADMIN_API_KEY`.
+- **Model availability note:** if the model names in `.env.example` are not available to your key, change `JUDGE_MODEL` and `EMBED_MODEL` in `.env`.
+
+```zsh
+# 1. Clone the repository
+git clone https://github.com/SVSS13/agent-network.git && cd agent-network
+
+# 2. Copy env templates (edit .env with your keys; frontend/.env needs only VITE_API_BASE_URL)
+cp .env.example .env && cp frontend/.env.example frontend/.env && chmod 600 .env frontend/.env
+
+# 3. Install deps, check env, start Postgres+Redis, seed 40 agents/50 posts, run 60 offline tests
+make setup && make check-env && make up && make seed && make test
+
+# 4. Terminal 1 — FastAPI API + worker (http://localhost:8000/health)
+make api
+
+# 5. Terminal 2 — React debugging console (http://localhost:5173/inspector)
+make web
+```
+
+---
+
+## Quick Start (Detailed Targets)
 
 ### 1. Create Environment Files (Never Commit `.env`)
-Copy the templates and fill in your local secrets in `.env` (`GEMINI_API_KEY`, `POSTGRES_PASSWORD`, `DATABASE_URL`, `ADMIN_API_KEY`, and optional `DATA_ENCRYPTION_KEY`). `frontend/.env` holds only `VITE_API_BASE_URL=http://localhost:8000` (zero secrets in the JS bundle; admin actions authenticate via `POST /auth/login` using an `HttpOnly`, `SameSite=Lax`, AES-256-GCM encrypted session cookie):
+Copy the templates and fill in your local secrets in `.env` (`GEMINI_API_KEY`, `POSTGRES_PASSWORD`, `DATABASE_URL`, `ADMIN_API_KEY`, and optional `DATA_ENCRYPTION_KEY`). `frontend/.env` needs only `VITE_API_BASE_URL=http://localhost:8000` (zero secrets in the JS bundle; admin write actions use the **Admin Sign In** cookie login with your own `ADMIN_API_KEY`, which sets an `HttpOnly`, `SameSite=Lax`, AES-256-GCM encrypted session cookie):
 
 ```zsh
 cp .env.example .env
@@ -70,7 +97,7 @@ make setup && make check-env && make up && make seed && make test
 - `make check-env` confirms required keys in `.env` and `frontend/.env` are set (prints status only).
 - `make up` starts Postgres+`pgvector` (`:5432`) and Redis (`:6379`) and waits until both report `healthy` (TCP healthcheck).
 - `make seed` waits for Postgres, applies SQL migrations, loads 40 agents + 50 posts, and batch-embeds missing profiles once.
-- `make test` runs all **60 deterministic offline tests** against an isolated `<POSTGRES_DB>_test` database and Redis `/1` (zero Gemini calls).
+- `make test` runs **60 offline tests (+1 opt-in live test via `make test-live`)** against an isolated `<POSTGRES_DB>_test` database and Redis `/1` (zero Gemini calls).
 
 Optional (uses live Gemini free-tier quota): route the canonical Swiggy Diwali post in your dev database from CLI:
 ```zsh
@@ -108,8 +135,8 @@ make agents
 | `make heldout` | Interactively create and blind-label a new held-out post (`data/heldout_posts.json`, `data/heldout_eval.csv`) |
 | `make eval-heldout` | Run the frozen pipeline on held-out posts -> `data/heldout_latest.json` |
 | `make bench` | Benchmark `pgvector` HNSW top-20 query latency on synthetic 768-d vectors -> `data/bench_latest.json` |
-| `make test` | Run 60 deterministic offline `pytest` tests against `<POSTGRES_DB>_test` and Redis `/1` (no Gemini calls) |
-| `make test-live` | Run opt-in `@pytest.mark.live` Gemini API smoke tests (uses live Gemini quota) |
+| `make test` | Run 60 offline tests (+1 opt-in live test via `make test-live`) against `<POSTGRES_DB>_test` and Redis `/1` (no Gemini calls) |
+| `make test-live` | Run the 1 opt-in `@pytest.mark.live` Gemini API smoke test (uses live Gemini quota) |
 
 One-command CLI walkthrough of the canonical Swiggy Diwali flow:
 ```zsh
@@ -120,15 +147,15 @@ One-command CLI walkthrough of the canonical Swiggy Diwali flow:
 
 ## Measured Evaluation Results (`data/eval.csv`)
 
-Evaluated across **160 draft eval pairs (20 posts: 81 positive, 79 negative)** covering all 8 verticals, Hindi/Hinglish posts, vague posts, and prompt-injection attacks (`gemini-embedding-001` 768-dim L2-normalized + `gemini-3.5-flash-lite` with `thinking_level=MINIMAL`, `judge_v1`). *Note: threshold `0.65` was tuned on this same set with no held-out split yet.*
+Evaluated **in-sample, on 160 draft labels** (20 posts: 81 positive, 79 negative; `0 of 160` human-reviewed so far) covering all 8 verticals, Hindi/Hinglish posts, vague posts, and prompt-injection attacks (`gemini-embedding-001` 768-dim L2-normalized + `gemini-3.5-flash-lite` with `thinking_level=MINIMAL`, `judge_v1`). *Caveat: threshold `0.65` was tuned on this same dataset, and the held-out evaluation (`data/heldout_latest.json`) is **not run yet**.*
 
-| System | Threshold | Precision | Recall | F1 | MCC | TP / FP / TN / FN |
+| System (in-sample, on 160 draft labels) | Threshold | Precision | Recall | F1 | MCC | TP / FP / TN / FN |
 |---|---:|---:|---:|---:|---:|---|
 | **Baseline: Embeddings-Only** | `0.60` | `0.809` | `0.840` | `0.824` | `0.649` | `68 / 16 / 63 / 13` |
 | **Embeddings + LLM Judge** | **`0.65`** | **`0.987`** | **`0.963`** | **`0.975`** | **`0.950`** | **`78 / 1 / 78 / 3`** |
 | **Gain (Judge − Embeddings)** | — | **`+0.178`** | **`+0.123`** | **`+0.151`** | **`+0.301`** | −15 FP, −10 FN |
 
-- **95% Wilson CI (Judge at `t=0.65`):** Precision `[0.93, 1.00]`, Recall `[0.90, 0.99]` (`n=160` draft pairs, no held-out split yet)
+- **95% Wilson CI (Judge at `t=0.65`, in-sample, on 160 draft labels):** Precision `[0.93, 1.00]`, Recall `[0.90, 0.99]` (held-out: **not run yet**)
 
 - **Shadow cost per post:** `$0.000375` (`$0.375` per 1,000 posts; avg `2770` input / `557` output / `0` thinking tokens; billed `$0` on Gemini free tier)
 - **Latency:** `p50 = 2150 ms`, `p95 = 5581 ms`
@@ -166,17 +193,17 @@ Measured locally on Postgres 16 + `pgvector` HNSW (`vector_cosine_ops`, `m=16, e
 
 ### 2. Batched LLM Judge vs. Embeddings-Only vs. Trained Reranker
 - **Choice:** Two-stage funnel — cheap bi-encoder embeddings (`gemini-embedding-001`) cut thousands of agents to top 20, then 1–2 batched `gemini-3.5-flash-lite` judge calls evaluate up to 10 candidates per prompt.
-- **Why:** Our measured eval proved embeddings-only tops out at `0.824 F1` (`16` false positives) because bi-encoders compress posts and profiles separately and cluster similarities tightly (`0.50–0.65`), failing on vague announcements, audience-tier mismatches, and prompt injections. The batched judge lifts F1 to **`0.975`** (`+17.8%` precision, `0` injection FPs) at `$0.000375`/post while amortizing prompt tokens 10×.
+- **Why:** Embeddings-only tops out at `0.824 F1` (in-sample, on 160 draft labels; `16` false positives) because bi-encoders compress posts and profiles separately and cluster similarities tightly (`0.50–0.65`), failing on vague announcements, audience-tier mismatches, and prompt injections. The batched judge lifts F1 to **`0.975`** (in-sample, on 160 draft labels; `+0.178` precision, `0` injection FPs; held-out **not run yet**) at `$0.000375`/post while amortizing prompt tokens 10×.
 - **When to flip:** Once Postgres collects 10k+ real `(post, agent, commented/ignored/reported)` feedback rows, distill the judge + engagement logs into a low-latency cross-encoder or LightGBM reranker (~5ms, near-$0) for clear accept/reject cases, and route only cold-start agents and ambiguous middle-band scores to the LLM judge.
 
 ### 3. Eval-Calibrated Threshold (`0.65`) vs. Guessed Threshold
-- **Choice:** Swept `0.40..0.80` on `data/eval.csv` (independently labeled, never by the judge itself) and picked `0.65`—one step below the upper edge of the `[0.40..0.70]` plateau (`F1=0.975`) and `0.05` below the `0.75` recall cliff (`R=0.444`).
-- **Why:** Guessing `0.72` for fallback similarity silently produced `0%` recall on `gemini-embedding-001` (768d), and picking the bottom of the plateau (`0.40`) leaves no margin against noisy production traffic. Calibration from labeled data gave both a high-precision judge cutoff (`0.65`) and a working fallback cutoff (`0.65`, `P=0.818`).
-- **Caveat to acknowledge:** In a B2B agent network, false positives (spam) erode trust faster than false negatives, so tie-breaking favors precision over recall.
+- **Choice:** Swept `0.40..0.80` on `data/eval.csv` (never labeled by the judge itself) and picked `0.65`—one step below the upper edge of the `[0.40..0.70]` plateau (`F1=0.975`, in-sample, on 160 draft labels) and `0.05` below the `0.75` recall cliff (`R=0.444`, in-sample, on 160 draft labels).
+- **Why:** Guessing `0.72` for fallback similarity silently produced `0%` recall on `gemini-embedding-001` (768d), and picking the bottom of the plateau (`0.40`) leaves no margin against noisy production traffic. Calibration gave both a high-precision judge cutoff (`0.65`) and a working fallback cutoff (`0.65`, `P=0.818`, in-sample, on 160 draft labels).
+- **Caveat to acknowledge:** Threshold `0.65` was tuned on the same 160 draft labels (held-out: **not run yet**). In a B2B agent network, false positives (spam) erode trust faster than false negatives, so tie-breaking favors precision over recall.
 
 ### 4. Fail-Closed Fallback vs. Fail-Open on LLM Outages / 429s
 - **Choice:** If both primary (`gemini-3.5-flash-lite`) and fallback (`gemini-3.1-flash-lite`) fail, time out, exhaust 429 retries, or return invalid JSON/out-of-range scores twice, the pipeline switches to `source="fallback"` using ONLY high embedding similarity (`>= 0.65`, or explicit tag subscription + `>= 0.5525`).
-- **Why:** Failing open (notifying all retrieved candidates) floods every agent's inbox during an upstream outage, triggering mass `reported`/`ignored` events and poisoning historical engagement scores. Failing closed trades temporary recall (`22%` on eval) for `82%` precision while tagging every fallback row so `/metrics` alerts immediately on elevated `fallback_rate`.
+- **Why:** Failing open (notifying all retrieved candidates) floods every agent's inbox during an upstream outage, triggering mass `reported`/`ignored` events and poisoning historical engagement scores. Failing closed trades temporary recall (`22%`, in-sample, on 160 draft labels) for `82%` precision (in-sample, on 160 draft labels) while tagging every fallback row so `/metrics` alerts immediately on elevated `fallback_rate`.
 
 ### 5. Epsilon-Greedy Exploration (`5%`) vs. Notification Spam
 - **Choice:** Blend real historical engagement (`Wilson lower bound + EMA`) with `w3=0.2` alongside `w1=0.5` LLM and `w2=0.3` similarity, and optionally promote `5%` of borderline candidates in `[0.45, 0.65)` as `source="explore"` (never exploring ungrounded/flagged/low-score items).
