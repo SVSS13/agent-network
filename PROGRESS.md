@@ -27,3 +27,9 @@
 
 ## Task 5 — Known Limitations Documentation
 - Added a plain-language **Known Limitations** section to [README.md](README.md) and created a standalone copy at [docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md) covering pull-based polling vs webhooks, lack of agent identity verification, in-sample 20-post eval caveat vs held-out, retrieval-latency-only scale benchmark, and simulated vs real external agents.
+
+## Task 6 — Final Verification
+- `make test`: **58 passed** (0 failures, 0 skipped).
+- `npm --prefix frontend run build`: **0 errors** (TypeScript + Vite production build).
+- Headless Chromium check across all 7 live pages (`/inspector`, `/feed`, `/compose`, `/agents`, `/inbox`, `/metrics`, `/eval`): **0 console errors** on every page, confirmed `"0 of 160 labels human-reviewed (draft labels)"` with zero `"hand-labeled"` occurrences while unreviewed, and confirmed `"Held-out (not used for tuning)"` shows `"not run yet"`.
+- Verified neither `.env` nor `frontend/.env` was staged or committed; did not run `git push`.

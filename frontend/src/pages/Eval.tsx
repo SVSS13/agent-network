@@ -84,8 +84,7 @@ export function Eval() {
           {!allReviewed && (
             <>
               {' '}
-              Run <code className="text-amber-200">make review-labels</code> to review labels
-              before treating these numbers as hand-labeled.
+              Run <code className="text-amber-200">make review-labels</code> to review these labels.
             </>
           )}
         </p>
