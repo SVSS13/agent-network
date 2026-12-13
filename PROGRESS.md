@@ -11,3 +11,11 @@
 - Added [scripts/eval_heldout.py](scripts/eval_heldout.py) and `make eval-heldout` to evaluate the frozen `config.yaml` pipeline (no tuning, no mutation of real DB tables) and write separate metrics + `git_commit` + judge/prompt versions to `data/heldout_latest.json`.
 - Added `GET /eval/heldout` in [app/api/metrics.py](app/api/metrics.py) and the separate **"Held-out (not used for tuning)"** card on [frontend/src/pages/Eval.tsx](frontend/src/pages/Eval.tsx) (showing `"not run yet"` until `make eval-heldout` is run).
 - Added unit tests in [tests/test_heldout.py](tests/test_heldout.py).
+
+## Task 3 — pgvector HNSW Retrieval Scale Benchmark
+- Added [scripts/bench_retrieval.py](scripts/bench_retrieval.py) and `make bench` running against a session-local `TEMPORARY` table (`_bench_vectors`, dropped in `finally`, never touching real agent tables).
+- Benchmarked 768-d L2-normalized synthetic vectors (`m=16, ef_construction=64`, 200 top-20 queries/size, zero LLM calls) and saved results to [data/bench_latest.json](data/bench_latest.json):
+  - `N=1,000`: index build `0.34s`, p50 `0.731ms`, p95 `0.969ms`
+  - `N=5,000`: index build `2.90s`, p50 `3.211ms`, p95 `4.006ms`
+  - `N=20,000`: index build `36.17s`, p50 `4.633ms`, p95 `5.869ms`
+- Explicitly documented in script output, JSON report, and [README.md](README.md) that synthetic vectors measure latency only, not retrieval recall.

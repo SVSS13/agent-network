@@ -128,6 +128,18 @@ Evaluated across **160 draft eval pairs (20 posts: 81 positive, 79 negative)** c
 
 ---
 
+## Retrieval Latency Benchmark (`make bench` -> `data/bench_latest.json`)
+
+Measured locally on Postgres 16 + `pgvector` HNSW (`vector_cosine_ops`, `m=16, ef_construction=64`) using a session-local `TEMPORARY` table (200 top-20 queries per size, 768-d L2-normalized vectors). *Note: synthetic random vectors measure query latency and index build time only — not retrieval recall.*
+
+| Vectors (N) | Index Build Time | Top-20 Query p50 | Top-20 Query p95 | HNSW Index Used |
+|---:|---:|---:|---:|:---:|
+| `1,000` | `0.34 s` | `0.73 ms` | `0.97 ms` | yes |
+| `5,000` | `2.90 s` | `3.21 ms` | `4.01 ms` | yes |
+| `20,000` | `36.17 s` | `4.63 ms` | `5.87 ms` | yes |
+
+---
+
 ## Core Design Rules & DSA
 
 - **Source of truth:** Postgres holds all durable state; declared `agent_profiles` are the ground truth. Raw `posts` are immutable; LLM outputs (`llm_score`, `reason`, `matched_interest`, `model_version`, `prompt_version`) live on `notifications` and `decision_log`.

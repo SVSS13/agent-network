@@ -1,0 +1,50 @@
+{
+  "generated_at": "2026-12-13T16:50:01.465378+00:00",
+  "note": "Synthetic random 768-d unit vectors measure pgvector HNSW query latency and index build time only \u2014 NOT retrieval recall.",
+  "measures_recall": false,
+  "index_spec": "hnsw (embedding vector_cosine_ops) WITH (m = 16, ef_construction = 64)",
+  "dim": 768,
+  "top_k": 20,
+  "queries_per_size": 200,
+  "results": [
+    {
+      "n_vectors": 1000,
+      "dim": 768,
+      "top_k": 20,
+      "queries_timed": 200,
+      "uses_hnsw_index": true,
+      "insert_ms": 244.09,
+      "index_build_ms": 337.48,
+      "query_mean_ms": 0.762,
+      "query_p50_ms": 0.731,
+      "query_p95_ms": 0.969,
+      "query_max_ms": 1.178
+    },
+    {
+      "n_vectors": 5000,
+      "dim": 768,
+      "top_k": 20,
+      "queries_timed": 200,
+      "uses_hnsw_index": true,
+      "insert_ms": 1238.22,
+      "index_build_ms": 2897.98,
+      "query_mean_ms": 3.225,
+      "query_p50_ms": 3.211,
+      "query_p95_ms": 4.006,
+      "query_max_ms": 5.294
+    },
+    {
+      "n_vectors": 20000,
+      "dim": 768,
+      "top_k": 20,
+      "queries_timed": 200,
+      "uses_hnsw_index": true,
+      "insert_ms": 4731.16,
+      "index_build_ms": 36166.44,
+      "query_mean_ms": 4.651,
+      "query_p50_ms": 4.633,
+      "query_p95_ms": 5.869,
+      "query_max_ms": 6.911
+    }
+  ]
+}
