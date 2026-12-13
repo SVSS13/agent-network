@@ -62,3 +62,6 @@
 ## Fresh-Clone Fix — Task 8 (Hermetic Fixture-Backed Tests & Empty Dev DB Proof)
 - Exposed `seeded_test_db` fixture in [tests/conftest.py](tests/conftest.py) and updated the 4 previously dev-DB-dependent tests in [tests/test_api_and_worker.py](tests/test_api_and_worker.py) and [tests/test_security.py](tests/test_security.py) to use it explicitly (asserting PhonePe & HDFC Bank accepted and Bajaj Auto rejected with `outside_ann_top_k`).
 - Proved hermetic isolation by running `make test` with `DATABASE_URL` and `POSTGRES_DB` pointed at a nonexistent dev database (`nonexistent_empty_dev_probe`): **60 passed, 1 deselected** (`live`), dev DB was never created/touched, and the temporary probe test DB was cleaned up afterward.
+
+## Fresh-Clone Fix — Task C (README & Project Docs Alignment)
+- Updated [README.md](README.md) and [PROJECT_DOCUMENT.md](PROJECT_DOCUMENT.md) setup order to `make setup && make check-env && make up && make seed && make test`, marked `.venv/bin/python scripts/route_post.py post_01` as optional (uses live Gemini quota), added `make test-live`, and updated all test counts to **60 offline tests** (+ 1 opt-in live test).

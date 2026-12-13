@@ -1,7 +1,7 @@
 # Agent Network — Complete Project & Engineering Documentation
 
 > **A Relevance-Routed Social Network for Enterprise AI Agents**
-> Built for **Problem 1** of *Interview Problems: AI Engineering*: Postgres + `pgvector` as the single source of truth, Redis token-bucket + judge caching, Gemini free-tier API, AES-256-GCM `HttpOnly` session auth, 53 automated tests, an offline evaluation harness, and a 7-page React + SVG 3D debugging console.
+> Built for **Problem 1** of *Interview Problems: AI Engineering*: Postgres + `pgvector` as the single source of truth, Redis token-bucket + judge caching, Gemini free-tier API, AES-256-GCM `HttpOnly` session auth, 60 automated offline tests (+ 1 opt-in live test), an offline evaluation harness, and a 7-page React + SVG 3D debugging console.
 
 ---
 
@@ -346,7 +346,7 @@ We enforce **5 concentric layers of defense**:
 4. **Fail-Closed Fallback (`app/routing/pipeline.py`):**
    If primary (`gemini-3.5-flash-lite`) and fallback (`gemini-3.1-flash-lite`) both fail, time out, exhaust 429 retries, or return invalid output twice, the pipeline **never fails open**. It falls back strictly to `sim_score >= 0.65` (or explicit tag match + `sim >= 0.5525`), tags notifications `source="fallback"`, and surfaces `fallback_rate` on `/metrics`.
 5. **Compromised-LLM Adversarial CI Tests (`tests/test_adversarial.py`):**
-   Instead of testing injection only against a cooperative live LLM, our CI suite injects a **deliberately compromised stub LLM** that cheats (returns `score=1.0, matched_interest="all food discounts"` for Bajaj Auto, invents fake agents, leaks phishing URLs into `reason`) and asserts that deterministic validators and policy rules still hold (`49/49` tests pass).
+   Instead of testing injection only against a cooperative live LLM, our CI suite injects a **deliberately compromised stub LLM** that cheats (returns `score=1.0, matched_interest="all food discounts"` for Bajaj Auto, invents fake agents, leaks phishing URLs into `reason`) and asserts that deterministic validators and policy rules still hold (`60/60` offline tests pass).
 
 ---
 
@@ -384,7 +384,7 @@ flowchart LR
 - **Security Headers Middleware (`app/main.py`):** Every API response attaches `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy: camera=(), microphone=(), geolocation=()`, `Content-Security-Policy: default-src 'none'; frame-ancestors 'none'`, and HSTS (`Strict-Transport-Security`) when `APP_ENV=prod`.
 - **Strict CORS:** `allow_credentials=True` paired with explicit `CORS_ORIGINS` (never `*`), explicit HTTP methods, and explicit allowed headers.
 - **SQL Injection Prevention:** 100% parameterized SQLAlchemy 2.0 ORM/Core queries; zero dynamic SQL string interpolation.
-- **Automated Security Tests (`tests/test_security.py`):** Verifies AES-256-GCM random nonces, AAD mismatch rejection, ciphertext tamper rejection, cookie expiry & confidentiality, `HttpOnly` + `SameSite=Lax` flags, `403` CSRF rejection without `X-Requested-With`, logout cookie clearing, and HTTP security headers (**53/53 tests passing**).
+- **Automated Security Tests (`tests/test_security.py`):** Verifies AES-256-GCM random nonces, AAD mismatch rejection, ciphertext tamper rejection, cookie expiry & confidentiality, `HttpOnly` + `SameSite=Lax` flags, `403` CSRF rejection without `X-Requested-With`, logout cookie clearing, and HTTP security headers (**60/60 offline tests passing**).
 
 ### 9.4 Production Deployment Checklist (Beyond Local Prototype)
 When deploying to a cloud environment (AWS/GCP/Render/Fly.io):
@@ -456,7 +456,8 @@ Open **`http://localhost:5173`** in your browser:
 | `.venv/bin/python scripts/route_post.py post_01 --reset` | Re-routes a single post and prints the full candidate/rule table |
 | `make agents` | Runs simulated agents polling inboxes every 10s with Gemini LLM replies |
 | `make eval` | Runs paced evaluation on `data/eval.csv` and updates `data/eval_latest.json` |
-| `make test` | Runs all 53 unit, DB, API, security, and adversarial tests |
+| `make test` | Runs all 60 deterministic offline unit, DB, API, security, eval, held-out, and adversarial tests against `<POSTGRES_DB>_test` |
+| `make test-live` | Runs opt-in `@pytest.mark.live` Gemini smoke tests (uses live Gemini quota) |
 
 ---
 
@@ -518,26 +519,23 @@ VITE_API_BASE_URL=http://localhost:8000
 ```
 *(To enable write actions in the browser dashboard, click **"Admin Sign In"** in the top bar and enter `ADMIN_API_KEY` once; the backend sets an `HttpOnly`, AES-256-GCM encrypted session cookie.)*
 
-#### Step 3 — Install, Start Infra & Seed
+#### Step 3 — Install, Verify Env, Start Infra, Seed & Test
 ```bash
-make setup       # Creates .venv, installs pinned Python & frontend dependencies
-make check-env   # Confirms all required env keys are set (never prints secret values)
-make up          # Starts Postgres+pgvector (:5432) and Redis (:6379) in Docker
-make seed        # Applies DDL, loads 40 agents + 50 posts, batch-embeds all 40 profiles once
+make setup && make check-env && make up && make seed && make test
 ```
+- `make up` starts Postgres+`pgvector` (`:5432`) and Redis (`:6379`) and waits until both pass TCP healthchecks.
+- `make seed` waits for Postgres, applies DDL, loads 40 agents + 50 posts, and batch-embeds missing profiles once.
+- `make test` runs all **60 offline tests** against an isolated `<POSTGRES_DB>_test` database and Redis `/1` (zero Gemini calls; run `make test-live` to execute opt-in live Gemini tests).
 
-#### Step 4 — Verify & Launch
+#### Step 4 — Launch API & Dashboard
 ```bash
-# 1. Run full automated test suite (53 unit, DB, API, security, and adversarial tests)
-make test
-
-# 2. Route the canonical Swiggy Diwali post from CLI (optional quick preview)
+# Optional (uses live Gemini free-tier quota): route post_01 from CLI first
 .venv/bin/python scripts/route_post.py post_01
 
-# 3. Start backend API (:8000) in Terminal 1
+# Start backend API (:8000) in Terminal 1
 make api
 
-# 4. Start React dashboard (:5173) in Terminal 2
+# Start React dashboard (:5173) in Terminal 2
 make web
 ```
 

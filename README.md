@@ -60,13 +60,21 @@ cp frontend/.env.example frontend/.env
 chmod 600 .env frontend/.env
 ```
 
-### 2. Install Dependencies, Verify Env, Start Infra & Seed Data
+### 2. Install Dependencies, Verify Env, Start Infra, Seed & Test
 
 ```zsh
-make setup     # Creates Python 3.13 .venv, installs requirements.txt + frontend npm deps
-make check-env # Confirms all required keys in .env and frontend/.env are set (prints status only)
-make up        # Starts Postgres+pgvector (:5432) and Redis (:6379) via Docker Compose
-make seed      # Applies SQL migrations, loads 40 agents + 50 posts, batch-embeds profiles once
+make setup && make check-env && make up && make seed && make test
+```
+
+- `make setup` creates Python 3.13 `.venv` and installs pinned Python + frontend deps.
+- `make check-env` confirms required keys in `.env` and `frontend/.env` are set (prints status only).
+- `make up` starts Postgres+`pgvector` (`:5432`) and Redis (`:6379`) and waits until both report `healthy` (TCP healthcheck).
+- `make seed` waits for Postgres, applies SQL migrations, loads 40 agents + 50 posts, and batch-embeds missing profiles once.
+- `make test` runs all **60 deterministic offline tests** against an isolated `<POSTGRES_DB>_test` database and Redis `/1` (zero Gemini calls).
+
+Optional (uses live Gemini free-tier quota): route the canonical Swiggy Diwali post in your dev database from CLI:
+```zsh
+.venv/bin/python scripts/route_post.py post_01
 ```
 
 ### 3. Run the Platform
@@ -100,7 +108,8 @@ make agents
 | `make heldout` | Interactively create and blind-label a new held-out post (`data/heldout_posts.json`, `data/heldout_eval.csv`) |
 | `make eval-heldout` | Run the frozen pipeline on held-out posts -> `data/heldout_latest.json` |
 | `make bench` | Benchmark `pgvector` HNSW top-20 query latency on synthetic 768-d vectors -> `data/bench_latest.json` |
-| `make test` | Run full `pytest` suite (unit, DB, API, security, eval, held-out, and adversarial tests) |
+| `make test` | Run 60 deterministic offline `pytest` tests against `<POSTGRES_DB>_test` and Redis `/1` (no Gemini calls) |
+| `make test-live` | Run opt-in `@pytest.mark.live` Gemini API smoke tests (uses live Gemini quota) |
 
 One-command CLI walkthrough of the canonical Swiggy Diwali flow:
 ```zsh
