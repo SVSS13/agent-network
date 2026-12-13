@@ -80,3 +80,7 @@
 
 ## Final Wrap-Up — Task 4 (Dashboard Demo Script)
 - Created [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md): a concise 2–3 minute screen-recording script with exact click paths and 1–2 sentence voiceover notes covering Admin Sign In, Compose (Swiggy Diwali), Routing Inspector funnel, "Why not Bajaj Auto?", prompt-injection test in Compose + Inspector, Feed comments, Metrics, and Eval page with caveats.
+
+## Final Wrap-Up — Task 5 (Final Hygiene, Secret Scan, Tests & Build)
+- Confirmed `git status --short` clean, `0` `.env` files in `git ls-files`, `0` hits for `GEMINI_API_KEY` / `POSTGRES_PASSWORD` / `ADMIN_API_KEY` across all tracked files and `git log --all -S`, and `0` hits for `git grep -I -l AIza`.
+- Verified `make test`: **60 passed, 1 deselected** (`1.71s`) and `npm --prefix frontend run build`: **0 errors** (`277ms`).
