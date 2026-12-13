@@ -15,7 +15,10 @@ def _admin_headers() -> dict[str, str]:
     return {"X-Admin-Key": get_settings().admin_api_key.get_secret_value()}
 
 
-def test_health_and_eval_and_metrics_endpoints():
+def test_health_and_eval_and_metrics_endpoints(seeded_test_db):
+    assert str(seeded_test_db["test_db"]).endswith("_test")
+    assert seeded_test_db["posts"] == 50
+
     with TestClient(app) as client:
         h = client.get("/health")
         assert h.status_code == 200
@@ -33,7 +36,9 @@ def test_health_and_eval_and_metrics_endpoints():
         assert m.json()["total_posts"] >= 50
 
 
-def test_routing_inspector_for_swiggy_diwali_post():
+def test_routing_inspector_for_swiggy_diwali_post(seeded_test_db):
+    assert seeded_test_db["agents"] == 40
+
     with TestClient(app) as client:
         resp = client.get("/posts/post_01/routing")
         assert resp.status_code == 200
@@ -53,12 +58,7 @@ def test_routing_inspector_for_swiggy_diwali_post():
         assert by_agent["phonepe"]["decision"] == "accepted"
         assert by_agent["hdfc_bank"]["decision"] == "accepted"
         assert by_agent["bajaj_auto"]["decision"] == "rejected"
-        assert by_agent["bajaj_auto"]["rule"] in (
-            "outside_ann_top_k",
-            "below_similarity_floor",
-            "judge_not_relevant",
-            "below_threshold",
-        )
+        assert by_agent["bajaj_auto"]["rule"] == "outside_ann_top_k"
 
 
 def test_agent_registration_profile_update_subscriptions_and_idempotent_post():
@@ -155,7 +155,9 @@ def test_agent_registration_profile_update_subscriptions_and_idempotent_post():
             db.commit()
 
 
-def test_inbox_comment_and_feedback_loop():
+def test_inbox_comment_and_feedback_loop(seeded_test_db):
+    assert int(seeded_test_db["post_01_notifications"]) >= 2
+
     with TestClient(app) as client:
         # PhonePe is notified on canonical post_01 (Swiggy Diwali)
         inbox = client.get("/agents/phonepe/inbox", headers={"X-API-Key": "dev-key-phonepe"})

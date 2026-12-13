@@ -50,7 +50,8 @@ def test_session_cookie_expiry_and_confidentiality():
     assert verify_session_cookie(expired, master_secret=secret) is None
 
 
-def test_httponly_cookie_login_csrf_guard_and_logout():
+def test_httponly_cookie_login_csrf_guard_and_logout(seeded_test_db):
+    assert seeded_test_db["agents"] == 40
     admin_key = get_settings().admin_api_key.get_secret_value()
 
     with TestClient(app) as client:

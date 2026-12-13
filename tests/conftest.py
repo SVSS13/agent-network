@@ -176,6 +176,9 @@ def seed_test_database_from_fixtures() -> dict[str, int]:
     }
 
 
+_SEEDED_INFO: dict[str, int | str] = {}
+
+
 def _bootstrap_test_db_if_reachable() -> bool:
     """Bootstrap and seed <POSTGRES_DB>_test once per pytest session when Postgres is reachable."""
     try:
@@ -184,7 +187,9 @@ def _bootstrap_test_db_if_reachable() -> bool:
         apply_migrations(get_engine())
         _truncate_test_tables()
         _flush_test_redis()
-        seed_test_database_from_fixtures()
+        counts = seed_test_database_from_fixtures()
+        _SEEDED_INFO.clear()
+        _SEEDED_INFO.update({"test_db": _TEST_DB_NAME, **counts})
         return True
     except Exception:
         return False
@@ -211,3 +216,11 @@ def _isolated_test_environment():
     _bootstrap_test_db_if_reachable()
     yield
     reset_db_caches()
+
+
+@pytest.fixture(scope="session")
+def seeded_test_db(_isolated_test_environment) -> dict[str, int | str]:
+    """Return metadata for the fixture-seeded <POSTGRES_DB>_test database (40 agents, 50 posts, routed post_01)."""
+    if not _SEEDED_INFO:
+        pytest.fail("Isolated test database could not be bootstrapped; ensure Postgres is running.")
+    return dict(_SEEDED_INFO)
