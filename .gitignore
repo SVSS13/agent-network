@@ -1,0 +1,29 @@
+# Secrets and local environment files (NEVER commit)
+.env
+frontend/.env
+*.env
+!.env.example
+!frontend/.env.example
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Node / Frontend
+node_modules/
+frontend/node_modules/
+dist/
+frontend/dist/
+
+# Local data / infra / editor hooks
+pgdata/
+redisdata/
+*.log
+.DS_Store
+.github/modernize/

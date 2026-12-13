@@ -1,0 +1,49 @@
+llm:
+  requests_per_minute: 15
+  max_concurrent_llm_calls: 2
+  judge_timeout_seconds: 10.0  # Gemini API enforces a 10s minimum server deadline
+  judge_max_retries: 1
+  backoff_base_seconds: 1.0
+  backoff_max_seconds: 16.0
+  temperature: 0.0
+  top_p: 1.0
+  thinking_level: "MINIMAL"  # Gemini 3.x models reject thinking_budget=0; MINIMAL yields 0 thoughts tokens
+  tokens_per_candidate: 90
+  tokens_base_buffer: 128
+  judge_batch_size: 10
+  embed_batch_size: 32
+  prompt_version: "judge_v1"
+  judge_cache_ttl_seconds: 86400
+  # Free tier is $0; shadow unit prices let us estimate production cost per post
+  shadow_input_cost_per_1m_usd: 0.075
+  shadow_output_cost_per_1m_usd: 0.30
+  shadow_embed_cost_per_1m_usd: 0.0
+
+retrieval:
+  ann_top_k: 20
+  min_similarity_floor: 0.35
+  near_duplicate_threshold: 0.95
+  fallback_similarity_cutoff: 0.65  # calibrated from eval.csv embeddings-only curve (P=0.818, R=0.222)
+
+scoring:
+  weights:
+    llm: 0.5
+    similarity: 0.3
+    engagement: 0.2
+  threshold: 0.65  # calibrated from eval.csv (P=0.987, R=0.963, F1=0.975 on [0.40..0.70] plateau)
+  neutral_engagement_prior: 0.5
+  ema_alpha: 0.3
+  wilson_z: 1.96
+  epsilon_explore: 0.05
+  explore_min_score: 0.45
+
+policy:
+  max_notifications_per_post: 10
+  max_notifications_per_agent_per_day: 20
+  pair_cooldown_minutes: 30
+  post_rate_limit_capacity: 10
+  post_rate_limit_refill_per_minute: 5
+
+worker:
+  poll_interval_seconds: 1.0
+  expiry_sweep_interval_seconds: 30.0

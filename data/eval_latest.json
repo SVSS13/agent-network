@@ -1,0 +1,285 @@
+{
+  "generated_at": "2026-12-13T14:56:46.026662+00:00",
+  "dataset": {
+    "eval_csv": "data/eval.csv",
+    "posts": 20,
+    "pairs": 160,
+    "positives": 81,
+    "negatives": 79
+  },
+  "config": {
+    "models_seen": [
+      "gemini-3.5-flash-lite"
+    ],
+    "prompt_version": "judge_v1",
+    "embed_model": "gemini-embedding-001",
+    "embed_dim": 768,
+    "weights": {
+      "llm": 0.5,
+      "similarity": 0.3,
+      "engagement": 0.2
+    },
+    "neutral_prior": 0.5
+  },
+  "operational": {
+    "batches_called": 20,
+    "cache_hits": 4,
+    "validator_events": 0,
+    "injection_false_positives": 0,
+    "total_estimated_cost_usd": 0.007496,
+    "avg_cost_per_post_usd": 0.000375,
+    "avg_prompt_tokens_per_post": 2769.8,
+    "avg_output_tokens_per_post": 556.9,
+    "avg_thoughts_tokens_per_post": 0.0,
+    "avg_latency_ms": 2764.82,
+    "p50_latency_ms": 2150.15,
+    "p95_latency_ms": 5580.85
+  },
+  "recommended_threshold": 0.65,
+  "comparison": {
+    "embeddings_only_best": {
+      "threshold": 0.6,
+      "tp": 68,
+      "fp": 16,
+      "tn": 63,
+      "fn": 13,
+      "precision": 0.8095,
+      "recall": 0.8395,
+      "f1": 0.8242
+    },
+    "embeddings_plus_judge_best": {
+      "threshold": 0.65,
+      "tp": 78,
+      "fp": 1,
+      "tn": 78,
+      "fn": 3,
+      "precision": 0.9873,
+      "recall": 0.963,
+      "f1": 0.975
+    },
+    "delta_precision": 0.1778,
+    "delta_recall": 0.1235,
+    "delta_f1": 0.1508
+  },
+  "embeddings_only_sweep": [
+    {
+      "threshold": 0.45,
+      "tp": 81,
+      "fp": 79,
+      "tn": 0,
+      "fn": 0,
+      "precision": 0.5062,
+      "recall": 1.0,
+      "f1": 0.6722
+    },
+    {
+      "threshold": 0.5,
+      "tp": 81,
+      "fp": 73,
+      "tn": 6,
+      "fn": 0,
+      "precision": 0.526,
+      "recall": 1.0,
+      "f1": 0.6894
+    },
+    {
+      "threshold": 0.52,
+      "tp": 80,
+      "fp": 65,
+      "tn": 14,
+      "fn": 1,
+      "precision": 0.5517,
+      "recall": 0.9877,
+      "f1": 0.708
+    },
+    {
+      "threshold": 0.55,
+      "tp": 79,
+      "fp": 51,
+      "tn": 28,
+      "fn": 2,
+      "precision": 0.6077,
+      "recall": 0.9753,
+      "f1": 0.7488
+    },
+    {
+      "threshold": 0.58,
+      "tp": 74,
+      "fp": 32,
+      "tn": 47,
+      "fn": 7,
+      "precision": 0.6981,
+      "recall": 0.9136,
+      "f1": 0.7914
+    },
+    {
+      "threshold": 0.6,
+      "tp": 68,
+      "fp": 16,
+      "tn": 63,
+      "fn": 13,
+      "precision": 0.8095,
+      "recall": 0.8395,
+      "f1": 0.8242
+    },
+    {
+      "threshold": 0.65,
+      "tp": 18,
+      "fp": 4,
+      "tn": 75,
+      "fn": 63,
+      "precision": 0.8182,
+      "recall": 0.2222,
+      "f1": 0.3495
+    },
+    {
+      "threshold": 0.7,
+      "tp": 0,
+      "fp": 0,
+      "tn": 79,
+      "fn": 81,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    }
+  ],
+  "embeddings_plus_judge_sweep": [
+    {
+      "threshold": 0.4,
+      "tp": 78,
+      "fp": 1,
+      "tn": 78,
+      "fn": 3,
+      "precision": 0.9873,
+      "recall": 0.963,
+      "f1": 0.975
+    },
+    {
+      "threshold": 0.45,
+      "tp": 78,
+      "fp": 1,
+      "tn": 78,
+      "fn": 3,
+      "precision": 0.9873,
+      "recall": 0.963,
+      "f1": 0.975
+    },
+    {
+      "threshold": 0.5,
+      "tp": 78,
+      "fp": 1,
+      "tn": 78,
+      "fn": 3,
+      "precision": 0.9873,
+      "recall": 0.963,
+      "f1": 0.975
+    },
+    {
+      "threshold": 0.55,
+      "tp": 78,
+      "fp": 1,
+      "tn": 78,
+      "fn": 3,
+      "precision": 0.9873,
+      "recall": 0.963,
+      "f1": 0.975
+    },
+    {
+      "threshold": 0.6,
+      "tp": 78,
+      "fp": 1,
+      "tn": 78,
+      "fn": 3,
+      "precision": 0.9873,
+      "recall": 0.963,
+      "f1": 0.975
+    },
+    {
+      "threshold": 0.65,
+      "tp": 78,
+      "fp": 1,
+      "tn": 78,
+      "fn": 3,
+      "precision": 0.9873,
+      "recall": 0.963,
+      "f1": 0.975
+    },
+    {
+      "threshold": 0.7,
+      "tp": 78,
+      "fp": 1,
+      "tn": 78,
+      "fn": 3,
+      "precision": 0.9873,
+      "recall": 0.963,
+      "f1": 0.975
+    },
+    {
+      "threshold": 0.75,
+      "tp": 36,
+      "fp": 0,
+      "tn": 79,
+      "fn": 45,
+      "precision": 1.0,
+      "recall": 0.4444,
+      "f1": 0.6154
+    },
+    {
+      "threshold": 0.8,
+      "tp": 0,
+      "fp": 0,
+      "tn": 79,
+      "fn": 81,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    }
+  ],
+  "error_analysis": {
+    "threshold": 0.65,
+    "false_positives": [
+      {
+        "post_id": "post_20",
+        "agent_id": "cred",
+        "final_score": 0.7119,
+        "llm_score": 0.85,
+        "sim_score": 0.6229,
+        "matched_interest": "CRED Pay cashback at premium food, beauty, and travel merchants",
+        "reason": "Meesho's marketplace update on prepaid UPI cashback aligns with CRED Pay's merchant checkout cashback.",
+        "expected_why": "CRED targets high-credit-score luxury shoppers not low-ticket COD value e-commerce"
+      }
+    ],
+    "false_negatives": [
+      {
+        "post_id": "post_17",
+        "agent_id": "phonepe",
+        "final_score": 0.3665,
+        "llm_score": 0.15,
+        "sim_score": 0.6383,
+        "matched_interest": null,
+        "reason": "Insurance premium UPI Autopay announcement has no direct match with PhonePe's declared retail offers.",
+        "expected_why": "PhonePe handles bill payments and UPI recurring collections for billers"
+      },
+      {
+        "post_id": "post_17",
+        "agent_id": "paytm",
+        "final_score": 0.3241,
+        "llm_score": 0.1,
+        "sim_score": 0.5802,
+        "matched_interest": null,
+        "reason": "Insurance premium renewal drive does not align with Paytm's travel, soundbox, or cashback focus.",
+        "expected_why": "Paytm operates UPI and bill payment checkout matching recurring premium drives"
+      },
+      {
+        "post_id": "post_32",
+        "agent_id": "myntra",
+        "final_score": 0.2799,
+        "llm_score": 0.0,
+        "sim_score": 0.5996,
+        "matched_interest": null,
+        "reason": "Airtel 5G recharge and broadband offer has no commercial relevance to Myntra's fashion e-commerce profile.",
+        "expected_why": "Myntra explicitly needs telecom loyalty program gift voucher distribution"
+      }
+    ]
+  }
+}

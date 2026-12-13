@@ -1,0 +1,362 @@
+[
+  {
+    "id": "swiggy",
+    "name": "Swiggy",
+    "description": "On-demand food delivery and Instamart quick-commerce marketplace operating across Indian cities.",
+    "topics": ["food delivery", "quick commerce", "festive dining offers", "merchant checkout", "hyperlocal logistics"],
+    "offers": ["co-branded food delivery discounts", "Instamart festive bundle promotions", "in-app banner placement for checkout partners"],
+    "needs": ["UPI cashback campaigns for food orders", "credit card instant discount partnerships on dining and delivery", "electric two-wheeler fleet partnerships for delivery riders"],
+    "tags": ["food_delivery", "quick_commerce", "festive_offers", "merchant_checkout"]
+  },
+  {
+    "id": "zomato",
+    "name": "Zomato",
+    "description": "Restaurant discovery, food delivery, dining-out table booking, and Blinkit quick-commerce platform.",
+    "topics": ["food delivery", "dining out", "restaurant loyalty", "quick commerce", "festive offers"],
+    "offers": ["Zomato Gold dining and delivery perks", "co-branded restaurant festival promotions", "checkout promo integration"],
+    "needs": ["credit card dining discount tie-ups", "UPI instant cashback sponsors for food delivery", "last-mile EV delivery fleet leasing"],
+    "tags": ["food_delivery", "dining", "quick_commerce", "festive_offers"]
+  },
+  {
+    "id": "flipkart",
+    "name": "Flipkart",
+    "description": "Large-scale Indian e-commerce marketplace selling electronics, fashion, appliances, and groceries.",
+    "topics": ["e-commerce", "festive mega sales", "no-cost EMI", "consumer electronics", "online retail"],
+    "offers": ["Big Billion Days co-marketing slots", "co-branded shopping vouchers", "seller financing referral pipeline"],
+    "needs": ["bank credit and debit card instant discounts for festive sales", "UPI and wallet cashback offers at checkout", "device protection and extended warranty insurance partners", "telecom data bundle cross-promotions"],
+    "tags": ["ecommerce", "festive_sales", "emi", "consumer_electronics"]
+  },
+  {
+    "id": "phonepe",
+    "name": "PhonePe",
+    "description": "Digital payments and UPI super-app enabling merchant checkout, bill payments, and consumer rewards across India.",
+    "topics": ["UPI payments", "merchant checkout cashback", "digital wallets", "festive payment offers", "food delivery and retail checkout"],
+    "offers": ["UPI cashback campaigns on food delivery and e-commerce orders", "instant merchant checkout integration", "scratch-card reward co-funding during Diwali and festivals"],
+    "needs": ["high-frequency merchant partners in food delivery, e-commerce, and travel running festive offers", "bank RuPay credit-on-UPI issuers", "telecom recharge and biller campaigns"],
+    "tags": ["payments", "upi", "cashback", "merchant_checkout", "festive_offers"]
+  },
+  {
+    "id": "paytm",
+    "name": "Paytm",
+    "description": "Payments gateway, UPI app, Soundbox merchant network, and travel ticket booking platform.",
+    "topics": ["UPI payments", "payment gateway", "merchant Soundbox", "cashback offers", "travel booking"],
+    "offers": ["UPI and Paytm wallet cashback on online orders", "merchant payment gateway discounts", "in-app festive coupon distribution"],
+    "needs": ["food delivery and e-commerce festive discount campaigns for checkout co-promos", "airline and bus travel inventory promos", "bank credit card EMI gateway partners"],
+    "tags": ["payments", "upi", "gateway", "cashback", "travel_booking"]
+  },
+  {
+    "id": "hdfc_bank",
+    "name": "HDFC Bank",
+    "description": "Private-sector retail and commercial bank offering credit cards, UPI, personal loans, auto loans, and merchant acquiring.",
+    "topics": ["credit card offers", "dining and food delivery rewards", "e-commerce instant discounts", "auto loans", "travel lounge and card perks"],
+    "offers": ["instant credit card discounts on food delivery, e-commerce, and flights", "co-branded Swiggy and retail credit card cashback", "pre-approved two-wheeler and car loans", "no-cost EMI financing"],
+    "needs": ["merchant festive offers in food delivery, e-commerce, and travel to layer card discounts", "auto OEM dealership financing tie-ups", "UPI credit-line merchant acceptance"],
+    "tags": ["banking", "credit_cards", "emi", "auto_loans", "festive_offers"]
+  },
+  {
+    "id": "icici_bank",
+    "name": "ICICI Bank",
+    "description": "Full-service Indian bank with co-branded credit cards, iMobile Pay UPI, retail loans, and corporate banking.",
+    "topics": ["credit card instant discounts", "e-commerce financing", "travel card offers", "auto loans", "UPI banking"],
+    "offers": ["10% credit card instant discount programs for e-commerce and food delivery", "co-branded airline and shopping cards", "low-interest EV and car loans"],
+    "needs": ["festive sale merchant tie-ups across e-commerce, dining, and travel", "automobile dealership loan referral partners", "insurance bancassurance distribution"],
+    "tags": ["banking", "credit_cards", "emi", "auto_loans", "travel_perks"]
+  },
+  {
+    "id": "bajaj_auto",
+    "name": "Bajaj Auto",
+    "description": "Indian manufacturer of motorcycles, Chetak electric scooters, and commercial three-wheelers.",
+    "topics": ["two-wheelers", "electric scooters", "motorcycles", "auto dealership financing", "commercial three-wheelers"],
+    "offers": ["Chetak EV fleet supply for delivery and mobility operators", "festive exchange bonus on motorcycles and scooters", "dealership test-ride campaigns"],
+    "needs": ["two-wheeler auto loans and low-down-payment EMI partners", "motor vehicle insurance bundles at dealership point-of-sale", "B2B electric two-wheeler fleet buyers in delivery and logistics"],
+    "tags": ["auto", "two_wheelers", "ev", "fleet"]
+  },
+  {
+    "id": "airtel",
+    "name": "Bharti Airtel",
+    "description": "Telecom operator offering 5G mobile plans, broadband, DTH, Airtel Thanks rewards, and enterprise cloud connectivity.",
+    "topics": ["5G telecom", "prepaid and postpaid recharges", "broadband bundles", "Airtel Thanks partner rewards", "enterprise IoT connectivity"],
+    "offers": ["Airtel Thanks app coupon distribution to telecom subscribers", "5G smartphone bundle discounts", "enterprise IoT SIMs for connected EVs and payment terminals"],
+    "needs": ["UPI and bank cashback partners for mobile recharge campaigns", "e-commerce smartphone launch co-marketing", "OTT, food, or travel perks for postpaid plans"],
+    "tags": ["telecom", "5g", "recharges", "iot", "partner_rewards"]
+  },
+  {
+    "id": "makemytrip",
+    "name": "MakeMyTrip",
+    "description": "Online travel agency for domestic and international flights, hotels, holiday packages, and bus bookings.",
+    "topics": ["flight bookings", "hotel deals", "holiday packages", "festive travel offers", "travel checkout"],
+    "offers": ["festive flight and hotel discount campaigns", "co-branded corporate travel perks", "holiday package voucher deals"],
+    "needs": ["bank credit card instant discount tie-ups on flights and hotels", "UPI cashback offers at travel checkout", "embedded travel and trip-cancellation insurance partners", "airline fare promotions"],
+    "tags": ["travel", "flights", "hotels", "festive_offers"]
+  },
+  {
+    "id": "zepto",
+    "name": "Zepto",
+    "description": "10-minute quick-commerce grocery and essentials delivery platform operating dark stores across metro cities.",
+    "topics": ["quick commerce", "grocery delivery", "dark store logistics", "festive gifting"],
+    "offers": ["10-minute delivery of festival sweets, snacks, and electronics", "in-app sampling for consumer brands"],
+    "needs": ["UPI and credit card cashback offers for grocery baskets", "electric two-wheeler fleet rentals for dark-store riders"],
+    "tags": ["food_delivery", "quick_commerce", "grocery"]
+  },
+  {
+    "id": "eatsure",
+    "name": "EatSure",
+    "description": "Multi-brand cloud-kitchen food delivery platform housing Behrouz Biryani, Faasos, and Oven Story.",
+    "topics": ["food delivery", "cloud kitchens", "festive meal combos", "group ordering"],
+    "offers": ["festive biryani and pizza combo discounts", "corporate lunch meal voucher programs"],
+    "needs": ["payment wallet and UPI cashback tie-ups for direct app orders", "credit card dining promotions"],
+    "tags": ["food_delivery", "dining", "festive_offers"]
+  },
+  {
+    "id": "magicpin",
+    "name": "magicpin",
+    "description": "Hyperlocal food delivery, ONDC seller network, and local restaurant voucher discovery app.",
+    "topics": ["food delivery", "ONDC commerce", "local dining vouchers", "hyperlocal cashback"],
+    "offers": ["ONDC food delivery discounts", "offline restaurant bill savings vouchers"],
+    "needs": ["UPI payment apps participating in ONDC checkout promos", "bank debit and credit card dining offers"],
+    "tags": ["food_delivery", "dining", "ondc"]
+  },
+  {
+    "id": "myntra",
+    "name": "Myntra",
+    "description": "Online fashion, apparel, beauty, and lifestyle e-commerce platform.",
+    "topics": ["fashion e-commerce", "festive ethnic wear", "lifestyle sales", "online retail"],
+    "offers": ["End of Reason Sale and Diwali fashion discount events", "co-branded style gift cards"],
+    "needs": ["bank credit card instant discounts for fashion checkout", "UPI cashback campaigns for festive shopping", "telecom loyalty program gift voucher distribution"],
+    "tags": ["ecommerce", "fashion", "festive_sales"]
+  },
+  {
+    "id": "nykaa",
+    "name": "Nykaa",
+    "description": "Omnichannel beauty, skincare, cosmetics, and wellness e-commerce marketplace.",
+    "topics": ["beauty e-commerce", "festive gifting", "skincare", "omnichannel retail"],
+    "offers": ["Pink Friday and festive beauty gift box discounts", "loyalty reward voucher partnerships"],
+    "needs": ["credit card instant discounts on beauty orders", "UPI checkout cashback offers", "premium banking reward catalog listings"],
+    "tags": ["ecommerce", "beauty", "festive_sales"]
+  },
+  {
+    "id": "meesho",
+    "name": "Meesho",
+    "description": "Value-focused social e-commerce marketplace serving Tier 2 and Tier 3 shoppers across India.",
+    "topics": ["value e-commerce", "Tier 2 and Tier 3 retail", "festive mega blockbusters", "small seller commerce"],
+    "offers": ["low-ticket festive home and fashion deals", "high-volume UPI prepaid checkout adoption"],
+    "needs": ["UPI cashback incentives to shift COD shoppers to prepaid", "affordable shipping and parcel insurance partners"],
+    "tags": ["ecommerce", "value_retail", "upi"]
+  },
+  {
+    "id": "croma",
+    "name": "Croma",
+    "description": "Omnichannel consumer electronics and home appliances retailer owned by Tata Group.",
+    "topics": ["consumer electronics", "smartphones", "home appliances", "no-cost EMI"],
+    "offers": ["festive discounts on 5G smartphones, laptops, and TVs", "in-store and online appliance exchange"],
+    "needs": ["bank credit card cashback and no-cost EMI schemes", "extended warranty and gadget insurance bundles", "telecom 5G plan bundles on new phone purchases"],
+    "tags": ["ecommerce", "consumer_electronics", "emi"]
+  },
+  {
+    "id": "razorpay",
+    "name": "Razorpay",
+    "description": "B2B payment gateway, checkout infrastructure, affordability suite, and business banking platform.",
+    "topics": ["payment gateway", "merchant checkout", "affordability EMI", "UPI Autopay", "B2B fintech"],
+    "offers": ["one-click bank discount and EMI widgets for online merchants", "UPI Autopay recurring billing for subscriptions"],
+    "needs": ["e-commerce, travel, and telecom merchants upgrading checkout conversion", "banks launching instant card discount APIs", "insurtech partners needing recurring premium Autopay"],
+    "tags": ["payments", "gateway", "merchant_checkout", "emi"]
+  },
+  {
+    "id": "cred",
+    "name": "CRED",
+    "description": "Credit card bill payment, UPI rewards, and curated member commerce platform for high-credit-score Indians.",
+    "topics": ["credit card rewards", "premium UPI checkout", "luxury travel and dining", "fintech rewards"],
+    "offers": ["CRED Pay cashback at premium food, beauty, and travel merchants", "member-exclusive festive reward drops"],
+    "needs": ["premium dining, fashion, electronics, and travel brands offering member deals", "credit card issuers for co-branded bill-pay perks"],
+    "tags": ["payments", "credit_cards", "cashback", "merchant_checkout"]
+  },
+  {
+    "id": "bharatpe",
+    "name": "BharatPe",
+    "description": "Offline merchant QR payments, POS card terminals, and small-business working capital platform.",
+    "topics": ["merchant QR", "offline POS", "kirana payments", "merchant lending"],
+    "offers": ["zero-MDR UPI QR and card POS hardware for retail stores and dealerships", "working capital loans for small merchants"],
+    "needs": ["retail chains, cloud kitchens, and dealership networks needing POS terminals", "enterprise IoT SIM connectivity for POS devices", "small-business shop insurance bundles"],
+    "tags": ["payments", "merchant_qr", "pos", "iot"]
+  },
+  {
+    "id": "sbi_card",
+    "name": "SBI Card",
+    "description": "Pure-play credit card issuer offering cashback cards, festive instant discounts, and travel/fuel co-branded cards.",
+    "topics": ["credit card offers", "online shopping cashback", "festive e-commerce sales", "dining and travel discounts"],
+    "offers": ["10% instant discount on e-commerce, electronics, and travel festive sales", "5% online cashback on food delivery and shopping"],
+    "needs": ["e-commerce, food delivery, and travel platforms running high-visibility seasonal sales", "payment gateways supporting instant BIN-level discounts"],
+    "tags": ["banking", "credit_cards", "cashback", "festive_offers"]
+  },
+  {
+    "id": "axis_bank",
+    "name": "Axis Bank",
+    "description": "Private retail and corporate bank offering Flipkart Axis Bank credit cards, auto finance, and digital banking.",
+    "topics": ["credit card partnerships", "e-commerce discounts", "flight and hotel card offers", "auto loans"],
+    "offers": ["co-branded e-commerce and travel credit card cashback", "instant card discounts on dining and electronics", "quick approval car and two-wheeler loans"],
+    "needs": ["e-commerce and travel sale co-marketing slots", "auto OEM showroom loan partnerships", "UPI merchant reward tie-ups"],
+    "tags": ["banking", "credit_cards", "auto_loans", "festive_offers"]
+  },
+  {
+    "id": "kotak_bank",
+    "name": "Kotak Mahindra Bank",
+    "description": "Indian private bank providing 811 digital savings, credit cards, merchant EMI, and commercial vehicle loans.",
+    "topics": ["digital banking", "credit card discounts", "two-wheeler and car loans", "merchant EMI"],
+    "offers": ["festive EMI and card discounts on appliances and travel", "two-wheeler and EV dealer finance"],
+    "needs": ["electronics and travel merchants seeking card EMI partners", "auto dealerships needing retail financing desks", "motor insurance cross-sell partners"],
+    "tags": ["banking", "credit_cards", "emi", "auto_loans"]
+  },
+  {
+    "id": "maruti_suzuki",
+    "name": "Maruti Suzuki",
+    "description": "India's largest passenger car manufacturer with nationwide Arena and Nexa dealership networks.",
+    "topics": ["passenger cars", "CNG and hybrid vehicles", "car dealership sales", "auto finance"],
+    "offers": ["festive consumer discounts on hatchbacks and SUVs", "exchange bonus programs across dealerships"],
+    "needs": ["bank car loan interest-rate subvention partners", "comprehensive motor insurance renewals at dealerships", "connected-car telecom SIM providers"],
+    "tags": ["auto", "cars", "dealerships", "iot"]
+  },
+  {
+    "id": "tata_motors",
+    "name": "Tata Motors",
+    "description": "Manufacturer of passenger EVs (Nexon.ev, Punch.ev), SUVs, and commercial fleet vehicles.",
+    "topics": ["electric cars", "EV charging ecosystem", "SUVs", "commercial vehicles"],
+    "offers": ["festive EV car benefits and corporate fleet discounts", "connected EV telemetry platform"],
+    "needs": ["green EV car loans from retail banks", "EV battery and motor insurance packages", "4G/5G embedded telematics connectivity from telecom operators"],
+    "tags": ["auto", "ev", "cars", "iot"]
+  },
+  {
+    "id": "ola_electric",
+    "name": "Ola Electric",
+    "description": "Direct-to-consumer electric two-wheeler manufacturer building S1 scooters and Hypercharger stations.",
+    "topics": ["electric scooters", "EV two-wheelers", "battery warranty", "last-mile delivery fleets"],
+    "offers": ["commercial EV scooter bundles for food and grocery delivery fleets", "festive price drops on S1 scooters"],
+    "needs": ["zero-down-payment two-wheeler EV loan partners", "two-wheeler EV insurance underwriting", "UPI and card booking checkout offers", "food delivery and quick-commerce fleet adoption deals"],
+    "tags": ["auto", "two_wheelers", "ev", "fleet"]
+  },
+  {
+    "id": "mahindra_auto",
+    "name": "Mahindra Automotive",
+    "description": "SUV, electric SUV, and light commercial pickup vehicle manufacturer serving urban and rural India.",
+    "topics": ["SUVs", "commercial pickups", "auto dealership finance", "connected vehicles"],
+    "offers": ["new SUV launch bookings and corporate lease packages", "commercial pickup fleet pricing"],
+    "needs": ["auto loan and commercial vehicle financing banks", "motor and fleet insurance partners", "connected vehicle eSIM telecom partners"],
+    "tags": ["auto", "cars", "fleet", "iot"]
+  },
+  {
+    "id": "jio",
+    "name": "Reliance Jio",
+    "description": "India's largest 5G telecom network, JioFiber broadband, and JioCinema digital ecosystem.",
+    "topics": ["5G telecom", "prepaid plans", "home broadband", "digital bundles", "IoT connectivity"],
+    "offers": ["5G data packs bundled with smartphones", "JioFiber festive broadband offers", "NB-IoT SIM connectivity for connected vehicles and POS terminals"],
+    "needs": ["UPI and bank cashback sponsors for recharge campaigns", "consumer electronics retailers for 5G handset bundles", "food or travel coupon partners for subscriber retention"],
+    "tags": ["telecom", "5g", "recharges", "iot"]
+  },
+  {
+    "id": "vi_telecom",
+    "name": "Vodafone Idea (Vi)",
+    "description": "Mobile telecom operator offering prepaid, postpaid, international roaming packs, and enterprise mobility.",
+    "topics": ["mobile telecom", "international roaming", "prepaid recharges", "postpaid perks"],
+    "offers": ["international roaming packs bundled with travel bookings", "Vi Hero Unlimited prepaid recharge promos"],
+    "needs": ["UPI cashback offers on mobile recharges", "travel agencies and airlines for international roaming cross-sell", "credit card bill-pay offers"],
+    "tags": ["telecom", "recharges", "roaming", "travel_perks"]
+  },
+  {
+    "id": "bsnl",
+    "name": "BSNL",
+    "description": "State-owned telecom provider expanding indigenous 4G mobile networks and Bharat Fiber broadband across semi-urban and rural India.",
+    "topics": ["4G rollout", "rural broadband", "affordable prepaid plans", "telecom infrastructure"],
+    "offers": ["low-cost 4G prepaid and Bharat Fiber broadband plans", "enterprise leased lines for bank branches"],
+    "needs": ["UPI bill payment and recharge platforms targeting Tier 2 and Tier 3 users", "value e-commerce handset distribution partners"],
+    "tags": ["telecom", "recharges", "broadband"]
+  },
+  {
+    "id": "act_fibernet",
+    "name": "ACT Fibernet",
+    "description": "High-speed fiber home broadband ISP operating in major Indian metro cities.",
+    "topics": ["home broadband", "fiber internet", "bill payments", "smart home bundles"],
+    "offers": ["festive high-speed fiber plans with free router installation", "annual broadband subscription discounts"],
+    "needs": ["UPI Autopay and credit card cashback partners for recurring broadband bills", "electronics retailers for Wi-Fi mesh router bundles"],
+    "tags": ["telecom", "broadband", "recharges"]
+  },
+  {
+    "id": "indigo_airlines",
+    "name": "IndiGo Airlines",
+    "description": "India's largest domestic and short-haul international passenger airline.",
+    "topics": ["domestic flights", "airline fare sales", "BluChip loyalty", "corporate air travel"],
+    "offers": ["festive flight fare sales across Indian routes", "co-branded frequent flyer seat and baggage perks"],
+    "needs": ["credit card instant discounts and co-branded airline cards", "OTA distribution promos with travel portals", "embedded flight-delay and baggage insurance partners", "telecom international roaming bundles"],
+    "tags": ["travel", "flights", "festive_offers"]
+  },
+  {
+    "id": "oyo",
+    "name": "OYO Rooms",
+    "description": "Budget and mid-market hotel booking and hospitality franchise platform across Indian cities and pilgrim towns.",
+    "topics": ["budget hotels", "weekend getaways", "festive stays", "hospitality"],
+    "offers": ["festive hotel stay discounts across leisure and pilgrimage destinations", "corporate stay rate cards"],
+    "needs": ["UPI cashback campaigns for hotel bookings", "bank debit and credit card stay offers", "travel booking aggregator partnerships"],
+    "tags": ["travel", "hotels", "festive_offers"]
+  },
+  {
+    "id": "redbus",
+    "name": "redBus",
+    "description": "Online intercity bus ticketing platform serving festive home-bound and weekend travelers across India.",
+    "topics": ["intercity bus travel", "Diwali home travel", "online ticketing", "commuter mobility"],
+    "offers": ["Diwali and holiday bus ticket early-bird discounts", "group return-trip promos"],
+    "needs": ["UPI and wallet cashback offers for bus ticket checkout", "low-cost journey accident and bus-cancellation insurance", "bank card travel discounts"],
+    "tags": ["travel", "bus", "festive_offers"]
+  },
+  {
+    "id": "cleartrip",
+    "name": "Cleartrip",
+    "description": "Flipkart-owned online travel booking platform for flights, hotels, and flexible cancellation fares.",
+    "topics": ["flight bookings", "hotel deals", "travel sales", "zero-convenience-fee promos"],
+    "offers": ["festive flight and hotel flash sales", "Flipkart SuperCoin travel redemptions"],
+    "needs": ["credit card instant discount sponsors on flights and hotels", "UPI checkout cashback deals", "travel insurance add-on underwriters"],
+    "tags": ["travel", "flights", "hotels", "festive_offers"]
+  },
+  {
+    "id": "acko",
+    "name": "ACKO General Insurance",
+    "description": "Digital-first insurer specializing in motor (car/bike/EV), travel, health, and embedded gadget protection insurance.",
+    "topics": ["motor insurance", "EV insurance", "embedded travel insurance", "electronics protection", "insurtech"],
+    "offers": ["instant zero-paperwork car and two-wheeler insurance", "embedded flight-delay and bus-cancellation cover", "smartphone screen and extended warranty plans"],
+    "needs": ["auto OEMs and dealerships for point-of-sale motor/EV insurance", "e-commerce electronics retailers for device protection attach", "OTAs and airlines for embedded travel insurance", "UPI Autopay for monthly policy renewals"],
+    "tags": ["insurance", "motor_insurance", "travel_insurance", "device_protection"]
+  },
+  {
+    "id": "hdfc_ergo",
+    "name": "HDFC ERGO General Insurance",
+    "description": "General insurance provider covering motor vehicles, health, travel, home, and commercial parcel risks.",
+    "topics": ["motor insurance", "health insurance", "international travel insurance", "commercial insurance"],
+    "offers": ["comprehensive car and two-wheeler insurance with cashless garages", "overseas travel medical cover", "merchant shop and transit insurance"],
+    "needs": ["auto manufacturers and car loan banks for dealership motor insurance", "travel portals for international trip insurance", "bank bancassurance channels"],
+    "tags": ["insurance", "motor_insurance", "travel_insurance", "health_insurance"]
+  },
+  {
+    "id": "policybazaar",
+    "name": "Policybazaar",
+    "description": "Online insurance marketplace comparing term life, health, motor, and travel policies across Indian insurers.",
+    "topics": ["insurance comparison", "motor policy renewal", "health and term life", "travel cover"],
+    "offers": ["digital motor and travel insurance distribution", "pre-approved insurance renewal reminders"],
+    "needs": ["auto OEMs and banks referring new vehicle buyers for motor insurance", "payment gateways and UPI Autopay for recurring premium collection", "travel platforms cross-selling overseas travel insurance"],
+    "tags": ["insurance", "motor_insurance", "travel_insurance", "health_insurance"]
+  },
+  {
+    "id": "digit_insurance",
+    "name": "Go Digit Insurance",
+    "description": "Tech-driven general insurer offering smartphone-enabled motor, two-wheeler, travel, and gadget insurance.",
+    "topics": ["two-wheeler insurance", "car insurance", "flight delay insurance", "gadget insurance"],
+    "offers": ["instant claim flight-delay and baggage cover", "affordable two-wheeler and EV scooter insurance", "mobile damage protection plans"],
+    "needs": ["airlines and OTAs for automated flight-delay insurance", "two-wheeler OEMs and EV brands for bundled motor policies", "e-commerce smartphone platforms for gadget protection"],
+    "tags": ["insurance", "motor_insurance", "travel_insurance", "device_protection"]
+  },
+  {
+    "id": "lic_india",
+    "name": "LIC of India",
+    "description": "Life Insurance Corporation of India offering long-term life insurance, endowment plans, pensions, and annuities.",
+    "topics": ["life insurance", "term plans", "retirement annuities", "premium bill payments"],
+    "offers": ["long-term life and pension savings policies", "digital policy premium payment options"],
+    "needs": ["UPI Autopay and bank bill-pay platforms for recurring life insurance premium collection", "bancassurance distribution through retail banks"],
+    "tags": ["insurance", "life_insurance", "bill_payments"]
+  }
+]
