@@ -46,3 +46,7 @@
 
 ## Fresh-Clone Fix — Task 4 (`wait_for_db()` Unit Test Without Docker)
 - Added [tests/test_db_wait.py](tests/test_db_wait.py) proving `wait_for_db()` retries with exponential backoff against a closed local TCP port, prints `"Waiting for Postgres..."` without leaking credentials/URL/port, raises `TimeoutError` at timeout, and recovers cleanly after transient connection failures.
+
+## Fresh-Clone Fix — Task 5 (Isolated `<POSTGRES_DB>_test` & Redis `/1` Test Environment)
+- Added [tests/conftest.py](tests/conftest.py) to redirect `DATABASE_URL` to `<POSTGRES_DB>_test` and `REDIS_URL` to DB `/1` before test collection, clear `get_settings()` and SQLAlchemy caches, auto-create `<POSTGRES_DB>_test` with `CREATE EXTENSION IF NOT EXISTS vector`, apply migrations, truncate all test tables at session start, and flush only Redis `/1`.
+- Updated [app/main.py](app/main.py) so `SecurityHeadersMiddleware` and `/health` read `get_settings()` dynamically rather than holding a stale module-level snapshot.

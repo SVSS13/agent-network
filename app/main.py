@@ -35,7 +35,7 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
         response.headers["Content-Security-Policy"] = "default-src 'none'; frame-ancestors 'none'"
         if request.url.path.startswith("/auth"):
             response.headers["Cache-Control"] = "no-store"
-        if settings.is_production:
+        if get_settings().is_production:
             response.headers["Strict-Transport-Security"] = (
                 "max-age=63072000; includeSubDomains; preload"
             )
@@ -80,6 +80,7 @@ app.include_router(metrics_router)
 
 @app.get("/health")
 def health() -> dict[str, Any]:
+    cur_settings = get_settings()
     pg_ok = False
     redis_ok = False
     try:
@@ -90,7 +91,7 @@ def health() -> dict[str, Any]:
         pg_ok = False
 
     try:
-        with redis.from_url(settings.redis_url, socket_connect_timeout=1) as r:
+        with redis.from_url(cur_settings.redis_url, socket_connect_timeout=1) as r:
             redis_ok = bool(r.ping())
     except Exception:
         redis_ok = False
@@ -99,7 +100,7 @@ def health() -> dict[str, Any]:
     overall = "ok" if pg_ok else "degraded"
     return {
         "status": overall,
-        "env": settings.app_env,
+        "env": cur_settings.app_env,
         "postgres": "ok" if pg_ok else "down",
         "redis": "ok" if redis_ok else "fallback_in_process",
         "worker": "running" if worker.is_running else "stopped",
