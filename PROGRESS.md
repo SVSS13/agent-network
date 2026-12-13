@@ -74,3 +74,6 @@
 - Verified real test count via `make test`: **60 offline tests (+1 opt-in live test via `make test-live`)** (`61` collected, `60 passed, 1 deselected`).
 - Updated [README.md](README.md) and [PROJECT_DOCUMENT.md](PROJECT_DOCUMENT.md) with: exact test counts everywhere, measured warm-cache setup-time wording (`28.8 s`), explicit `"in-sample, on 160 draft labels"` + `"not run yet"` held-out caveats beside every F1/precision/recall figure (zero `"hand-labeled"` occurrences), and the **Interviewer Quick Start** section in [README.md](README.md).
 - Confirmed **Known Limitations** in [README.md](README.md) and [docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md) are present and consistent.
+
+## Final Wrap-Up — Task 3 (Word Document Update Sheet)
+- Created [docs/WORD_DOC_UPDATES.md](docs/WORD_DOC_UPDATES.md) with section-by-section exact copy-paste blocks covering the 60-test count, warm-cache setup-time sentence (`28.8 s`), eval caveat & `0 of 160` draft review status from `data/eval_latest.json`, held-out status (`not run yet`), retrieval latency benchmark table from `data/bench_latest.json` (marked synthetic vectors, latency only, not recall), and the full Known Limitations text.
