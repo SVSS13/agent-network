@@ -43,3 +43,6 @@
 ## Fresh-Clone Fix — Task 3 (`wait_for_db()` with Retry & Backoff)
 - Added `wait_for_db()` (exponential backoff up to 60s, prints `"Waiting for Postgres..."` without ever exposing connection URLs/credentials) and `reset_db_caches()` to [app/db/session.py](app/db/session.py).
 - Wired `wait_for_db()` into `apply_migrations()`, [scripts/seed.py](scripts/seed.py), [app/main.py](app/main.py) FastAPI lifespan startup, and [app/workers/fanout.py](app/workers/fanout.py) standalone worker startup.
+
+## Fresh-Clone Fix — Task 4 (`wait_for_db()` Unit Test Without Docker)
+- Added [tests/test_db_wait.py](tests/test_db_wait.py) proving `wait_for_db()` retries with exponential backoff against a closed local TCP port, prints `"Waiting for Postgres..."` without leaking credentials/URL/port, raises `TimeoutError` at timeout, and recovers cleanly after transient connection failures.
