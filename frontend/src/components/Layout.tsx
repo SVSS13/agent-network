@@ -98,16 +98,16 @@ export function Layout() {
               <button
                 type="button"
                 onClick={() => logoutMut.mutate()}
-                title="Authenticated via AES-256-GCM HttpOnly cookie (click to sign out)"
+                title="Signed in via HttpOnly session cookie (click to sign out)"
                 className="rounded-full border border-sky-500/40 bg-sky-500/10 px-2.5 py-1 font-medium text-sky-200 hover:bg-sky-500/20"
               >
-                Admin Cookie · Sign out
+                Admin · Sign out
               </button>
             ) : (
               <button
                 type="button"
                 onClick={() => setShowLogin(true)}
-                title="Sign in to receive an HttpOnly AES-256-GCM session cookie for write actions"
+                title="Sign in for write actions (sets HttpOnly session cookie)"
                 className="rounded-full border border-amber-500/40 bg-amber-500/10 px-2.5 py-1 font-medium text-amber-200 hover:bg-amber-500/20"
               >
                 Admin Sign In
@@ -153,10 +153,10 @@ export function Layout() {
               </button>
             </div>
             <p className="text-xs leading-relaxed text-slate-300">
-              Enter your backend <code className="text-emerald-300">ADMIN_API_KEY</code> to unlock
-              write actions (Compose, Route Pending, Profile Edits). The server verifies it and sets
-              an <strong className="text-white">HttpOnly, SameSite=Lax, AES-256-GCM encrypted cookie</strong>{' '}
-              — nothing is stored in <code>localStorage</code> or the JS bundle.
+              Sign in with your backend <code className="text-emerald-300">ADMIN_API_KEY</code> to
+              enable write actions (Compose, Route Pending, Profile Edits). The API sets an
+              encrypted <code className="text-slate-100">HttpOnly</code> session cookie instead of
+              storing credentials in browser storage.
             </p>
             <div>
               <label className="mb-1 block text-xs font-medium text-slate-200">Admin Key</label>
@@ -189,7 +189,7 @@ export function Layout() {
                 disabled={loginMut.isPending || !adminKeyInput.trim()}
                 className="rounded-lg bg-emerald-500 px-4 py-1.5 text-xs font-semibold text-slate-950 hover:bg-emerald-400 disabled:opacity-50"
               >
-                {loginMut.isPending ? 'Verifying…' : 'Unlock Admin Session'}
+                {loginMut.isPending ? 'Verifying…' : 'Sign In'}
               </button>
             </div>
           </form>

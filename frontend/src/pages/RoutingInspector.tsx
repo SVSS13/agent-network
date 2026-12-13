@@ -419,8 +419,13 @@ export function RoutingInspector() {
             {mainRows.length === 0 && !showCollapsedRow ? (
               <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-8 text-center text-sm text-slate-300">
                 No routing decisions match this filter.
-                {inspector.post.status === 'pending' &&
-                  ' Use "Route pending posts" on the Feed page or run `make route-all` to route pending posts.'}
+                {inspector.post.status === 'pending' && (
+                  <>
+                    {' '}
+                    Use &ldquo;Route pending posts&rdquo; on the Feed page or run{' '}
+                    <code className="text-emerald-300">make route-all</code>.
+                  </>
+                )}
               </div>
             ) : (
               <div className="overflow-x-auto rounded-xl border border-slate-800 bg-slate-900/70">
@@ -511,8 +516,8 @@ export function RoutingInspector() {
                               <span>
                                 {expandOutsideTopK ? '▾' : '▸'}{' '}
                                 <strong>{filteredOutsideTopK.length}</strong> agents pruned at
-                                retrieval (<code className="text-amber-300">outside_ann_top_k</code>{' '}
-                                — no LLM call spent)
+                                retrieval (<code className="text-amber-300">outside_ann_top_k</code>,
+                                no LLM call spent)
                               </span>
                               <span className="text-slate-300 underline">
                                 {expandOutsideTopK ? 'Collapse' : 'Expand'}

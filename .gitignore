@@ -26,4 +26,5 @@ pgdata/
 redisdata/
 *.log
 .DS_Store
+.~lock.*#
 .github/modernize/

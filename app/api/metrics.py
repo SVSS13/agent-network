@@ -20,25 +20,28 @@ router = APIRouter(tags=["metrics"])
 
 @router.get("/metrics", response_model=MetricsResponse)
 def get_metrics(db: Session = Depends(get_db)) -> MetricsResponse:
-    posts = list(db.execute(select(Post)).scalars().all())
-    posts_by_status = dict(Counter(p.status for p in posts))
+    # Project only lightweight columns so 768d embedding vectors are never loaded on /metrics polls.
+    post_rows = db.execute(select(Post.status, Post.routing_meta)).all()
+    posts_by_status = dict(Counter(str(status) for status, _ in post_rows))
 
-    notifs = list(
-        db.execute(select(Notification).where(Notification.status != "dropped_expired"))
-        .scalars()
-        .all()
-    )
-    total_notifs = len(notifs)
+    notif_rows = db.execute(
+        select(Notification.source, Notification.created_at).where(
+            Notification.status != "dropped_expired"
+        )
+    ).all()
+    total_notifs = len(notif_rows)
     total_comments = int(db.execute(select(func.count(Comment.id))).scalar_one())
 
-    # Distinct notifications with each feedback event
+    # Join against active notifications so feedback numerators match total_notifs denominator.
     fb_rows = db.execute(
         select(FeedbackEvent.event, func.count(func.distinct(FeedbackEvent.notification_id)))
+        .join(Notification, Notification.id == FeedbackEvent.notification_id)
+        .where(Notification.status != "dropped_expired")
         .group_by(FeedbackEvent.event)
     ).all()
     fb_by_event = {str(r[0]): int(r[1]) for r in fb_rows}
 
-    fallback_notifs = sum(1 for n in notifs if n.source == "fallback")
+    fallback_notifs = sum(1 for source, _ in notif_rows if source == "fallback")
     comment_rate = round(fb_by_event.get("commented", 0) / total_notifs, 4) if total_notifs else 0.0
     ignore_rate = round(fb_by_event.get("ignored", 0) / total_notifs, 4) if total_notifs else 0.0
     report_rate = round(fb_by_event.get("reported", 0) / total_notifs, 4) if total_notifs else 0.0
@@ -46,11 +49,12 @@ def get_metrics(db: Session = Depends(get_db)) -> MetricsResponse:
 
     latencies: list[float] = []
     costs: list[float] = []
-    for p in posts:
-        meta = p.routing_meta or {}
-        if "latency_ms" in meta and meta["latency_ms"] is not None:
+    for _, meta in post_rows:
+        if not meta:
+            continue
+        if meta.get("latency_ms") is not None:
             latencies.append(float(meta["latency_ms"]))
-        if "estimated_cost_usd" in meta and meta["estimated_cost_usd"] is not None:
+        if meta.get("estimated_cost_usd") is not None:
             costs.append(float(meta["estimated_cost_usd"]))
 
     p50_latency = round(float(np.percentile(latencies, 50)), 2) if latencies else 0.0
@@ -58,11 +62,9 @@ def get_metrics(db: Session = Depends(get_db)) -> MetricsResponse:
     total_cost = round(sum(costs), 6)
     avg_cost = round(total_cost / len(costs), 6) if costs else 0.0
 
-    # Daily notifications + comments series for Recharts
     daily_notifs: dict[str, int] = defaultdict(int)
-    for n in notifs:
-        day = n.created_at.strftime("%Y-%m-%d")
-        daily_notifs[day] += 1
+    for _, created_at in notif_rows:
+        daily_notifs[created_at.strftime("%Y-%m-%d")] += 1
 
     daily_comments: dict[str, int] = defaultdict(int)
     for c_ts in db.execute(select(Comment.created_at)).scalars().all():
@@ -79,7 +81,7 @@ def get_metrics(db: Session = Depends(get_db)) -> MetricsResponse:
     ]
 
     return MetricsResponse(
-        total_posts=len(posts),
+        total_posts=len(post_rows),
         posts_by_status=posts_by_status,
         total_notifications=total_notifs,
         total_comments=total_comments,

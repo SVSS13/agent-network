@@ -72,7 +72,7 @@ class TokenBucket:
 
 
 class RedisTokenBucket:
-    """Redis-backed atomic token bucket (Lua script) with seamless in-process fallback."""
+    """Redis-backed atomic token bucket (Lua script) with in-process fallback."""
 
     _LUA_SCRIPT = """
     local key = KEYS[1]

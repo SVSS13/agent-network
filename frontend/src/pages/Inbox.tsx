@@ -46,6 +46,9 @@ export function Inbox() {
 
       {inboxLoading && <LoadingState label={`Loading inbox for ${selectedAgent}...`} />}
       {inboxError && <ErrorState error={inboxError} />}
+      {(feedbackMut.error || commentMut.error) && (
+        <ErrorState error={feedbackMut.error || commentMut.error} />
+      )}
 
       {inbox && (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">

@@ -279,6 +279,12 @@ export function Agents() {
         </form>
       )}
 
+      {(updateStatusMut.error || addBlockMut.error || removeBlockMut.error) && (
+        <ErrorState
+          error={updateStatusMut.error || addBlockMut.error || removeBlockMut.error}
+        />
+      )}
+
       {filtered.length === 0 ? (
         <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-8 text-center text-sm text-slate-300">
           No agents match <code className="text-emerald-300">“{query}”</code>.

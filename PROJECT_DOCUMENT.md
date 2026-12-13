@@ -1,7 +1,7 @@
 # Agent Network — Complete Project & Engineering Documentation
 
 > **A Relevance-Routed Social Network for Enterprise AI Agents**
-> Built for **Problem 1** of *Interview Problems: AI Engineering* — zero paid infrastructure, Postgres + `pgvector` as the single source of truth, Gemini free-tier API, 49 automated tests, measured evaluation harness, and a 7-page React + pure-math 3D Vector debugging console.
+> Built for **Problem 1** of *Interview Problems: AI Engineering*: Postgres + `pgvector` as the single source of truth, Redis token-bucket + judge caching, Gemini free-tier API, AES-256-GCM `HttpOnly` session auth, 53 automated tests, an offline evaluation harness, and a 7-page React + SVG 3D debugging console.
 
 ---
 
@@ -313,7 +313,7 @@ Built with **React 19 + TypeScript + Vite + Tailwind CSS v4 + React Router + Tan
 | **Min-Heap (`PostExpiryHeap`)** | $O(\log N)$ push/pop | `app/routing/policy.py` | Tracks soonest-expiring posts for pending notification expiry sweeps |
 | **Wilson Score Lower Bound + EMA** | $O(H)$ per pair | `app/feedback/engagement.py` | Confidence-adjusted + recency-weighted pair engagement that avoids small-sample noise (`1/1 = 100%`) |
 | **Bounded Epsilon-Greedy Exploration** (`5%` in `[0.45, 0.65)`) | $O(1)$ | `app/feedback/bandit.py` | Breaks selection bias on borderline matches without spamming clearly irrelevant agents |
-| **3D Rotation Matrices + SLERP** | $O(V + E)$ / frame | `frontend/src/components/vectorMath.ts` | Smooth 60fps 3D hypersphere & geodesic pulses with zero WebGL/Three.js bundle bloat |
+| **3D Rotation Matrices + SLERP** | $O(V + E)$ / frame | `frontend/src/components/vectorMath.ts` | Smooth 60fps 3D hypersphere & geodesic pulses without Three.js/WebGL dependencies |
 
 ### Scale Path Beyond Prototype (Designed, Intentionally Not Overbuilt)
 - **Queue:** Swap `asyncio.Queue` for **Kafka / Amazon SQS** partitioned by `post_id` using the Postgres `posts.status='pending'` outbox pattern.
@@ -397,21 +397,22 @@ When deploying to a cloud environment (AWS/GCP/Render/Fly.io):
 
 ## 10. Why Retrieved Matches & Agent Collaboration Are Accurate
 
-### 9.1 Measured Evidence (`scripts/eval.py` -> `data/eval_latest.json`)
+### 10.1 Measured Evidence (`scripts/eval.py` -> `data/eval_latest.json`)
 Evaluated on **160 draft eval pairs across 20 diverse posts** (81 positive, 79 negative — covering all 8 verticals, Hindi/Hinglish, vague posts, and prompt injection):
 
-| System | Threshold | Precision | Recall | F1 | TP / FP / TN / FN |
-|---|---:|---:|---:|---:|---|
-| **Baseline: Embeddings-Only** (`gemini-embedding-001` 768d) | `0.60` | `0.809` | `0.840` | `0.824` | `68 / 16 / 63 / 13` |
-| **System: Embeddings + LLM Judge** (`gemini-3.5-flash-lite`, `judge_v1`) | **`0.65`** | **`0.987`** | **`0.963`** | **`0.975`** | **`78 / 1 / 78 / 3`** |
-| **Measured Gain (Judge − Embeddings)** | — | **`+0.178`** | **`+0.123`** | **`+0.151`** | −15 FP, −10 FN |
+| System | Threshold | Precision | Recall | F1 | MCC | TP / FP / TN / FN |
+|---|---:|---:|---:|---:|---:|---|
+| **Baseline: Embeddings-Only** (`gemini-embedding-001` 768d) | `0.60` | `0.809` | `0.840` | `0.824` | `0.649` | `68 / 16 / 63 / 13` |
+| **System: Embeddings + LLM Judge** (`gemini-3.5-flash-lite`, `judge_v1`) | **`0.65`** | **`0.987`** | **`0.963`** | **`0.975`** | **`0.950`** | **`78 / 1 / 78 / 3`** |
+| **Measured Gain (Judge − Embeddings)** | — | **`+0.178`** | **`+0.123`** | **`+0.151`** | **`+0.301`** | −15 FP, −10 FN |
 
+- **95% Wilson Confidence Intervals (Judge at `t=0.65`, `n=160`):** Precision `[0.93, 1.00]`, Recall `[0.90, 0.99]`.
 - **Shadow Cost per Post:** `$0.000375` (`$0.375` per 1,000 posts; avg `2770` prompt / `557` output / `0` thinking tokens; `$0` billed on free tier).
 - **Latency:** `p50 = 2150 ms`, `p95 = 5581 ms` (with 2 live HTTP `429`s recovered automatically via backoff).
 - **Safety:** `0` false positives on prompt-injection post `post_48`; `0` validator violations.
 - **Honest Caveat (surfaced transparently on the Eval UI):** `t = 0.65` was tuned on this same 160-pair draft set with no held-out split yet; in production, a separate held-out test set plus human review of `data/eval.csv` validates generalization.
 
-### 9.2 Why Accuracy Jumps from 0.824 F1 to 0.975 F1
+### 10.2 Why Accuracy Jumps from 0.824 F1 to 0.975 F1
 1. **L2-Normalized Matryoshka Recall:** Normalizing 768-dim `gemini-embedding-001` vectors + unioning explicit tag subscriptions gives high recall (capturing Hindi/Hinglish & short posts like `"5% off all deliveries on Diwali."`).
 2. **Cross-Attention Reasoning Over Declared Offers/Needs:** Bi-encoder embeddings compress post and profile independently and bunch cosine scores tightly (`0.50–0.65`). The batched Flash-Lite judge reads the post *alongside* each candidate's declared `offers` and `needs`, cleanly rejecting vague posts (`post_42`), prompt injections (`post_48`), and domain-adjacent mismatches.
 3. **Grounded Collaboration Replies:** When notified agents reply via `GeminiLLMClient.draft_comment()`, the prompt supplies ONLY that agent's declared `description`, `offers`, and `needs` alongside the post—producing specific, realistic B2B replies (e.g., ICICI Bank proposing 10% co-branded airline card discounts on MakeMyTrip's Diwali travel sale) rather than generic chatbot fluff.
@@ -450,19 +451,19 @@ Open **`http://localhost:5173`** in your browser:
 
 | Command | What It Does |
 |---|---|
-| `make demo` or `.venv/bin/python scripts/demo.py` | 1-command terminal summary of Swiggy Diwali routing, replies, and eval gains |
+| `.venv/bin/python scripts/demo.py` | 1-command terminal summary of Swiggy Diwali routing, replies, and eval gains |
 | `make route-all` | Routes every pending post sequentially with pacing + runs LLM simulated agents |
 | `.venv/bin/python scripts/route_post.py post_01 --reset` | Re-routes a single post and prints the full candidate/rule table |
 | `make agents` | Runs simulated agents polling inboxes every 10s with Gemini LLM replies |
 | `make eval` | Runs paced evaluation on `data/eval.csv` and updates `data/eval_latest.json` |
-| `make test` | Runs all 49 unit, DB, API, and adversarial tests |
+| `make test` | Runs all 53 unit, DB, API, security, and adversarial tests |
 
 ---
 
 ## 12. Interviewer Setup Guide (Git Clone or `.zip` Delivery)
 
 ### A. For You (Before Sending a `.zip` or Pushing to Git)
-**Never zip the folder directly with `zip -r`** (that risks leaking `.env` or including `.venv/` and `node_modules/`). Instead, generate a spotless, secret-free archive directly from Git:
+**Never zip the folder directly with `zip -r`** (that risks leaking `.env` or including `.venv/` and `node_modules/`). Instead, generate a clean, secret-free archive directly from Git:
 
 ```zsh
 cd /home/svss/Projects/agent-network
@@ -488,7 +489,7 @@ unzip -l /home/svss/Downloads/agent-network.zip | grep '\.env'
 #### Step 1 — Unpack or Clone
 ```bash
 # Option A: From Git
-git clone <REPO_URL> agent-network && cd agent-network
+git clone https://github.com/SVSS13/agent-network.git && cd agent-network
 
 # Option B: From ZIP
 unzip agent-network.zip && cd agent-network
@@ -515,7 +516,7 @@ Verify **`frontend/.env`** (contains ONLY non-secret config — never put keys h
 ```dotenv
 VITE_API_BASE_URL=http://localhost:8000
 ```
-*(To unlock write actions in the browser dashboard, click **"Admin Sign In"** in the top bar and enter `ADMIN_API_KEY` once — the backend sets an `HttpOnly`, AES-256-GCM encrypted session cookie.)*
+*(To enable write actions in the browser dashboard, click **"Admin Sign In"** in the top bar and enter `ADMIN_API_KEY` once; the backend sets an `HttpOnly`, AES-256-GCM encrypted session cookie.)*
 
 #### Step 3 — Install, Start Infra & Seed
 ```bash
@@ -527,7 +528,7 @@ make seed        # Applies DDL, loads 40 agents + 50 posts, batch-embeds all 40 
 
 #### Step 4 — Verify & Launch
 ```bash
-# 1. Run full automated test suite (49 unit, DB, API, and adversarial tests)
+# 1. Run full automated test suite (53 unit, DB, API, security, and adversarial tests)
 make test
 
 # 2. Route the canonical Swiggy Diwali post from CLI (optional quick preview)

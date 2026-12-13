@@ -15,6 +15,7 @@ def test_compute_metrics_and_ungrounded_veto():
     assert res["precision"] == 0.5
     assert res["recall"] == 0.5
     assert res["f1"] == 0.5
+    assert res["mcc"] == 0.0
 
 
 def test_pick_best_selects_safe_conservative_threshold_on_plateau():

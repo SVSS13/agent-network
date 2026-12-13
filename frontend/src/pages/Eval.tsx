@@ -13,6 +13,21 @@ import { ErrorState, LoadingState } from '../components/StateBox'
 import { VectorCosineArc } from '../components/VectorCosineArc'
 import { useEvalLatest } from '../hooks/useMetrics'
 
+function wilson95(k: number, n: number): [number, number] {
+  if (n <= 0) return [0, 0]
+  const z = 1.96
+  const p = k / n
+  const denom = 1 + (z * z) / n
+  const center = p + (z * z) / (2 * n)
+  const half = z * Math.sqrt((p * (1 - p) + (z * z) / (4 * n)) / n)
+  return [Math.max(0, (center - half) / denom), Math.min(1, (center + half) / denom)]
+}
+
+function computeMcc(tp: number, fp: number, tn: number, fn: number): number {
+  const denom = Math.sqrt((tp + fp) * (tp + fn) * (tn + fp) * (tn + fn))
+  return denom > 0 ? (tp * tn - fp * fn) / denom : 0
+}
+
 export function Eval() {
   const { data: report, isLoading, error } = useEvalLatest()
 
@@ -29,20 +44,23 @@ export function Eval() {
   const embBest = report.comparison.embeddings_only_best
   const judgeBest = report.comparison.embeddings_plus_judge_best
   const totalPairs = report.dataset.pairs || 1
+  const embMcc = computeMcc(embBest.tp, embBest.fp, embBest.tn, embBest.fn)
+  const judgeMcc = computeMcc(judgeBest.tp, judgeBest.fp, judgeBest.tn, judgeBest.fn)
+  const judgePrecCi = wilson95(judgeBest.tp, judgeBest.tp + judgeBest.fp)
+  const judgeRecCi = wilson95(judgeBest.tp, judgeBest.tp + judgeBest.fn)
 
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-xl font-semibold text-white">Offline Evaluation (`eval.py`)</h2>
+        <h2 className="text-xl font-semibold text-white">Offline Evaluation</h2>
         <p className="text-sm text-slate-300">
-          {report.dataset.pairs} synthetic eval pairs across {report.dataset.posts} posts (
+          {report.dataset.pairs} draft eval pairs across {report.dataset.posts} posts (
           {report.dataset.positives} positive / {report.dataset.negatives} negative) · Model:{' '}
           <code className="text-emerald-300">{report.config.models_seen.join(', ')}</code> ·
           Prompt: <code className="text-emerald-300">{report.config.prompt_version}</code>
         </p>
       </div>
 
-      {/* Methodology & Dataset Caveat Banner */}
       <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-4 text-xs text-amber-100">
         <div className="font-semibold text-amber-200">
           Evaluation Scope &amp; Split Caveat
@@ -51,8 +69,8 @@ export function Eval() {
           Measured on <strong>{report.dataset.pairs} draft eval pairs across {report.dataset.posts} posts</strong>{' '}
           (<code>{report.dataset.eval_csv}</code>). The chosen threshold (
           <code className="font-semibold text-amber-200">t = {report.recommended_threshold.toFixed(2)}</code>)
-          was tuned on this <strong>same dataset</strong> — there is <strong>no held-out test split</strong> yet,
-          so these metrics are in-sample estimates until evaluated on unseen posts and reviewed labels.
+          was tuned on this <strong>same dataset</strong> with <strong>no held-out test split</strong> yet,
+          so these numbers are in-sample estimates until evaluated on unseen posts and reviewed labels.
         </p>
       </div>
 
@@ -72,7 +90,7 @@ export function Eval() {
             </div>
           </div>
           <div className="mt-2 font-mono text-xs text-slate-300">
-            TP={embBest.tp} · FP={embBest.fp} · TN={embBest.tn} · FN={embBest.fn}
+            TP={embBest.tp} · FP={embBest.fp} · TN={embBest.tn} · FN={embBest.fn} · MCC={embMcc.toFixed(3)}
           </div>
         </div>
 
@@ -88,12 +106,15 @@ export function Eval() {
               </div>
             </div>
             <div className="text-xs text-emerald-100">
-              P={judgeBest.precision.toFixed(3)} · R={judgeBest.recall.toFixed(3)}
+              P={judgeBest.precision.toFixed(3)} · R={judgeBest.recall.toFixed(3)} · MCC={judgeMcc.toFixed(3)}
             </div>
           </div>
           <div className="mt-2 font-mono text-xs text-emerald-200">
             TP={judgeBest.tp} · FP={judgeBest.fp} · TN={judgeBest.tn} · FN={judgeBest.fn} · Injection FPs:{' '}
             {report.operational.injection_false_positives}
+          </div>
+          <div className="mt-1 font-mono text-[11px] text-emerald-200/90">
+            95% Wilson CI · P [{judgePrecCi[0].toFixed(2)}, {judgePrecCi[1].toFixed(2)}] · R [{judgeRecCi[0].toFixed(2)}, {judgeRecCi[1].toFixed(2)}]
           </div>
         </div>
 

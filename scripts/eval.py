@@ -1,10 +1,10 @@
 """Offline evaluation harness for Agent Network relevance routing.
 
-Evaluates data/eval.csv (human-reviewed labels) comparing:
+Evaluates data/eval.csv comparing:
   1. Embeddings-only baseline (L2-normalized 768-dim cosine similarity)
   2. Embeddings + LLM Judge (blended score + deterministic validators)
 
-Computes precision, recall, F1 across thresholds, plus shadow cost per post and p95 latency,
+Computes precision, recall, F1, and MCC across thresholds, plus shadow cost per post and p95 latency,
 and writes structured output to data/eval_latest.json for the dashboard (/eval/latest).
 
 Usage:
@@ -72,6 +72,8 @@ def _compute_metrics(pairs: list[dict[str, Any]], score_key: str, threshold: flo
     precision = tp / (tp + fp) if (tp + fp) > 0 else 0.0
     recall = tp / (tp + fn) if (tp + fn) > 0 else 0.0
     f1 = (2 * precision * recall / (precision + recall)) if (precision + recall) > 0 else 0.0
+    mcc_denom = math.sqrt((tp + fp) * (tp + fn) * (tn + fp) * (tn + fn))
+    mcc = ((tp * tn) - (fp * fn)) / mcc_denom if mcc_denom > 0 else 0.0
 
     return {
         "threshold": round(threshold, 2),
@@ -82,6 +84,7 @@ def _compute_metrics(pairs: list[dict[str, Any]], score_key: str, threshold: flo
         "precision": round(precision, 4),
         "recall": round(recall, 4),
         "f1": round(f1, 4),
+        "mcc": round(mcc, 4),
     }
 
 
