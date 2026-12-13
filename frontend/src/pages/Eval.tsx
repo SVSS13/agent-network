@@ -11,7 +11,7 @@ import {
 } from 'recharts'
 import { ErrorState, LoadingState } from '../components/StateBox'
 import { VectorCosineArc } from '../components/VectorCosineArc'
-import { useEvalLatest } from '../hooks/useMetrics'
+import { useEvalLatest, useHeldoutEval } from '../hooks/useMetrics'
 
 function wilson95(k: number, n: number): [number, number] {
   if (n <= 0) return [0, 0]
@@ -30,6 +30,7 @@ function computeMcc(tp: number, fp: number, tn: number, fn: number): number {
 
 export function Eval() {
   const { data: report, isLoading, error } = useEvalLatest()
+  const { data: heldout } = useHeldoutEval()
 
   if (isLoading) return <LoadingState label="Loading latest evaluation report..." />
   if (error) return <ErrorState error={error} />
@@ -152,6 +153,71 @@ export function Eval() {
           </div>
         </div>
       </div>
+
+      {/* Separate Held-Out Card (Frozen Pipeline, Never Used for Tuning) */}
+      <section className="rounded-xl border border-sky-500/40 bg-sky-950/20 p-5">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <div>
+            <h3 className="text-sm font-semibold text-sky-200">
+              Held-out (not used for tuning)
+            </h3>
+            <p className="text-xs text-slate-300">
+              Frozen pipeline evaluated on unseen blind-labeled posts, kept separate from in-sample numbers above.
+            </p>
+          </div>
+          {heldout?.available && heldout.report && (
+            <div className="font-mono text-xs text-slate-300">
+              commit {heldout.report.git_commit.slice(0, 10)} · model:{' '}
+              {heldout.report.config.models_seen.join(', ') || 'none'} · prompt:{' '}
+              {heldout.report.config.prompt_version} · t={heldout.report.config.threshold.toFixed(2)}
+            </div>
+          )}
+        </div>
+
+        {!heldout?.available || !heldout.report ? (
+          <div className="mt-3 rounded-lg border border-slate-800 bg-slate-950/60 p-4 text-xs text-slate-300">
+            <span className="font-semibold text-slate-100">not run yet</span> — create blind-labeled
+            unseen posts with <code className="text-sky-300">make heldout</code>, then run the
+            frozen pipeline with <code className="text-sky-300">make eval-heldout</code>.
+          </div>
+        ) : (
+          <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div className="rounded-lg border border-slate-800 bg-slate-950/70 p-3.5 font-mono">
+              <div className="text-[11px] uppercase text-slate-300">Frozen Pipeline Score</div>
+              <div className="mt-1 flex items-baseline gap-3">
+                <span className="text-xl font-bold text-sky-300">
+                  {heldout.report.metrics.f1.toFixed(3)}
+                </span>
+                <span className="text-xs text-slate-200">
+                  F1 · P={heldout.report.metrics.precision.toFixed(3)} · R=
+                  {heldout.report.metrics.recall.toFixed(3)} · MCC=
+                  {heldout.report.metrics.mcc.toFixed(3)}
+                </span>
+              </div>
+            </div>
+            <div className="rounded-lg border border-slate-800 bg-slate-950/70 p-3.5 font-mono text-xs">
+              <div className="text-[11px] uppercase text-slate-300">Confusion Counts</div>
+              <div className="mt-1.5 text-slate-100">
+                TP={heldout.report.metrics.tp} · FP={heldout.report.metrics.fp} · TN=
+                {heldout.report.metrics.tn} · FN={heldout.report.metrics.fn}
+              </div>
+              <div className="mt-0.5 text-slate-300">
+                {heldout.report.dataset.posts} unseen posts · {heldout.report.dataset.pairs} pairs
+              </div>
+            </div>
+            <div className="rounded-lg border border-slate-800 bg-slate-950/70 p-3.5 font-mono text-xs">
+              <div className="text-[11px] uppercase text-slate-300">Held-Out Cost &amp; Latency</div>
+              <div className="mt-1.5 text-slate-100">
+                ${heldout.report.operational.avg_cost_per_post_usd.toFixed(6)}/post
+              </div>
+              <div className="mt-0.5 text-slate-300">
+                p50 {heldout.report.operational.p50_latency_ms.toFixed(0)}ms · p95{' '}
+                {heldout.report.operational.p95_latency_ms.toFixed(0)}ms
+              </div>
+            </div>
+          </div>
+        )}
+      </section>
 
       {/* Confusion Matrix Card */}
       <section className="rounded-xl border border-slate-800 bg-slate-900/80 p-5">

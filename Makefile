@@ -2,7 +2,7 @@ PYTHON := $(shell command -v python3.13 || command -v python3.12 || command -v p
 VENV_BIN := .venv/bin
 COMPOSE := $(shell docker compose version >/dev/null 2>&1 && echo "docker compose" || echo "docker-compose")
 
-.PHONY: setup up down seed api worker agents web eval review-labels test check-env route-all
+.PHONY: setup up down seed api worker agents web eval review-labels heldout eval-heldout test check-env route-all
 
 setup:
 	$(PYTHON) -m venv .venv
@@ -40,6 +40,12 @@ eval:
 
 review-labels:
 	$(VENV_BIN)/python scripts/review_labels.py
+
+heldout:
+	$(VENV_BIN)/python scripts/create_heldout.py
+
+eval-heldout:
+	$(VENV_BIN)/python scripts/eval_heldout.py
 
 test:
 	$(VENV_BIN)/pytest

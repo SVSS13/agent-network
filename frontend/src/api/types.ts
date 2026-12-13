@@ -250,6 +250,55 @@ export interface EvalReport {
   }
 }
 
+export interface HeldoutReport {
+  generated_at: string
+  git_commit: string
+  frozen_pipeline: boolean
+  used_for_tuning: boolean
+  dataset: {
+    heldout_posts: string
+    heldout_csv: string
+    posts: number
+    pairs: number
+    positives: number
+    negatives: number
+  }
+  config: {
+    models_seen: string[]
+    prompt_version: string
+    embed_model: string
+    embed_dim: number
+    threshold: number
+    weights: { llm: number; similarity: number; engagement: number }
+    retrieval_top_k: number
+    retrieval_min_similarity: number
+    max_notifications_per_post: number
+  }
+  metrics: {
+    tp: number
+    fp: number
+    tn: number
+    fn: number
+    precision: number
+    recall: number
+    f1: number
+    mcc: number
+  }
+  operational: {
+    batches_called: number
+    fallback_posts: number
+    total_estimated_cost_usd: number
+    avg_cost_per_post_usd: number
+    p50_latency_ms: number
+    p95_latency_ms: number
+  }
+}
+
+export interface HeldoutResponse {
+  available: boolean
+  report: HeldoutReport | null
+}
+
 export interface HealthResponse {
   status: string
   env: string

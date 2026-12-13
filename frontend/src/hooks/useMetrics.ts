@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { submitNotificationFeedback, type FeedbackEventType } from '../api/feedback'
-import { fetchEvalLatest, fetchHealth, fetchMetrics } from '../api/metrics'
+import { fetchEvalLatest, fetchHealth, fetchHeldoutEval, fetchMetrics } from '../api/metrics'
 
 export function useMetrics() {
   return useQuery({
@@ -14,6 +14,13 @@ export function useEvalLatest() {
   return useQuery({
     queryKey: ['eval-latest'],
     queryFn: fetchEvalLatest,
+  })
+}
+
+export function useHeldoutEval() {
+  return useQuery({
+    queryKey: ['eval-heldout'],
+    queryFn: fetchHeldoutEval,
   })
 }
 

@@ -106,3 +106,14 @@ def get_latest_eval() -> dict[str, Any]:
             detail="No evaluation report found yet. Run `make eval` first.",
         )
     return json.loads(eval_path.read_text(encoding="utf-8"))
+
+
+@router.get("/eval/heldout")
+def get_heldout_eval() -> dict[str, Any]:
+    heldout_path: Path = PROJECT_ROOT / "data" / "heldout_latest.json"
+    if not heldout_path.exists():
+        return {"available": False, "report": None}
+    return {
+        "available": True,
+        "report": json.loads(heldout_path.read_text(encoding="utf-8")),
+    }
