@@ -5,7 +5,9 @@
     "posts": 20,
     "pairs": 160,
     "positives": 81,
-    "negatives": 79
+    "negatives": 79,
+    "human_reviewed": 0,
+    "all_reviewed": false
   },
   "config": {
     "models_seen": [

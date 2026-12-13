@@ -113,13 +113,34 @@ def _get_redis_client() -> Any | None:
         return None
 
 
+def resolve_default_eval_csv(project_root: Path = PROJECT_ROOT) -> Path:
+    reviewed = project_root / "data" / "eval.reviewed.csv"
+    if reviewed.exists():
+        return reviewed
+    return project_root / "data" / "eval.csv"
+
+
+def summarize_review_coverage(eval_rows: list[dict[str, str]]) -> dict[str, int | bool]:
+    total = len(eval_rows)
+    reviewed = sum(
+        1
+        for r in eval_rows
+        if str(r.get("human_reviewed", "")).strip().lower() == "true"
+    )
+    return {
+        "pairs": total,
+        "human_reviewed": reviewed,
+        "all_reviewed": bool(total > 0 and reviewed == total),
+    }
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Evaluate relevance routing on data/eval.csv.")
     parser.add_argument(
         "--eval-csv",
         type=Path,
-        default=PROJECT_ROOT / "data" / "eval.csv",
-        help="Path to ground-truth eval CSV.",
+        default=None,
+        help="Path to eval CSV (defaults to data/eval.reviewed.csv if present, else data/eval.csv).",
     )
     parser.add_argument(
         "--output",
@@ -139,6 +160,7 @@ def main() -> int:
         help="Bypass judge cache to measure fresh live latency and token usage.",
     )
     args = parser.parse_args()
+    eval_csv_path = args.eval_csv if args.eval_csv is not None else resolve_default_eval_csv()
 
     cfg = get_app_config()
     settings = get_settings()
@@ -151,12 +173,13 @@ def main() -> int:
     neutral_prior = float(cfg["scoring"]["neutral_engagement_prior"])
     prompt_version = str(cfg["llm"]["prompt_version"])
 
-    # 1. Load eval.csv
-    with args.eval_csv.open("r", encoding="utf-8", newline="") as fh:
+    # 1. Load eval CSV (uses data/eval.reviewed.csv when present)
+    with eval_csv_path.open("r", encoding="utf-8", newline="") as fh:
         eval_rows = list(csv.DictReader(fh))
     if not eval_rows:
-        print(f"[ERR] No rows found in {args.eval_csv}")
+        print(f"[ERR] No rows found in {eval_csv_path}")
         return 1
+    review_meta = summarize_review_coverage(eval_rows)
 
     grouped_by_post: dict[str, list[dict[str, str]]] = defaultdict(list)
     for row in eval_rows:
@@ -369,11 +392,15 @@ def main() -> int:
     report = {
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "dataset": {
-            "eval_csv": str(args.eval_csv.relative_to(PROJECT_ROOT)),
+            "eval_csv": str(eval_csv_path.relative_to(PROJECT_ROOT))
+            if eval_csv_path.is_relative_to(PROJECT_ROOT)
+            else str(eval_csv_path),
             "posts": len(sorted_post_ids),
             "pairs": len(scored_pairs),
             "positives": sum(1 for p in scored_pairs if p["relevant"]),
             "negatives": sum(1 for p in scored_pairs if not p["relevant"]),
+            "human_reviewed": int(review_meta["human_reviewed"]),
+            "all_reviewed": bool(review_meta["all_reviewed"]),
         },
         "config": {
             "models_seen": sorted(models_seen),

@@ -208,6 +208,8 @@ export interface EvalReport {
     pairs: number
     positives: number
     negatives: number
+    human_reviewed?: number
+    all_reviewed?: boolean
   }
   config: {
     models_seen: string[]

@@ -44,6 +44,11 @@ export function Eval() {
   const embBest = report.comparison.embeddings_only_best
   const judgeBest = report.comparison.embeddings_plus_judge_best
   const totalPairs = report.dataset.pairs || 1
+  const reviewedCount = report.dataset.human_reviewed ?? 0
+  const allReviewed = Boolean(
+    report.dataset.all_reviewed && reviewedCount === report.dataset.pairs && report.dataset.pairs > 0,
+  )
+  const labelStatus = allReviewed ? 'hand-labeled' : 'draft labels'
   const embMcc = computeMcc(embBest.tp, embBest.fp, embBest.tn, embBest.fn)
   const judgeMcc = computeMcc(judgeBest.tp, judgeBest.fp, judgeBest.tn, judgeBest.fn)
   const judgePrecCi = wilson95(judgeBest.tp, judgeBest.tp + judgeBest.fp)
@@ -54,8 +59,9 @@ export function Eval() {
       <div>
         <h2 className="text-xl font-semibold text-white">Offline Evaluation</h2>
         <p className="text-sm text-slate-300">
-          {report.dataset.pairs} draft eval pairs across {report.dataset.posts} posts (
-          {report.dataset.positives} positive / {report.dataset.negatives} negative) · Model:{' '}
+          {report.dataset.pairs} pairs across {report.dataset.posts} posts ({labelStatus}:{' '}
+          {reviewedCount} of {report.dataset.pairs} human-reviewed · {report.dataset.positives}{' '}
+          positive / {report.dataset.negatives} negative) · Model:{' '}
           <code className="text-emerald-300">{report.config.models_seen.join(', ')}</code> ·
           Prompt: <code className="text-emerald-300">{report.config.prompt_version}</code>
         </p>
@@ -66,11 +72,21 @@ export function Eval() {
           Evaluation Scope &amp; Split Caveat
         </div>
         <p className="mt-1 leading-relaxed text-amber-100/95">
-          Measured on <strong>{report.dataset.pairs} draft eval pairs across {report.dataset.posts} posts</strong>{' '}
-          (<code>{report.dataset.eval_csv}</code>). The chosen threshold (
+          Measured on <strong>{report.dataset.pairs} pairs across {report.dataset.posts} posts</strong>{' '}
+          (<code>{report.dataset.eval_csv}</code>) —{' '}
+          <strong>
+            {reviewedCount} of {report.dataset.pairs} labels human-reviewed ({labelStatus})
+          </strong>
+          . The chosen threshold (
           <code className="font-semibold text-amber-200">t = {report.recommended_threshold.toFixed(2)}</code>)
-          was tuned on this <strong>same dataset</strong> with <strong>no held-out test split</strong> yet,
-          so these numbers are in-sample estimates until evaluated on unseen posts and reviewed labels.
+          was tuned on this <strong>same dataset</strong> (in-sample).
+          {!allReviewed && (
+            <>
+              {' '}
+              Run <code className="text-amber-200">make review-labels</code> to review labels
+              before treating these numbers as hand-labeled.
+            </>
+          )}
         </p>
       </div>
 

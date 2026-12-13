@@ -74,7 +74,14 @@ def main() -> int:
         ev = json.loads(eval_path.read_text(encoding="utf-8"))
         eb = ev["comparison"]["embeddings_only_best"]
         jb = ev["comparison"]["embeddings_plus_judge_best"]
-        print("\nLatest Eval Comparison (160 hand-labeled pairs):")
+        ds = ev.get("dataset", {})
+        total_pairs = ds.get("pairs", 0)
+        reviewed = ds.get("human_reviewed", 0)
+        label_kind = "hand-labeled" if ds.get("all_reviewed") else "draft labels"
+        print(
+            f"\nLatest Eval Comparison ({total_pairs} pairs, {reviewed} of {total_pairs} "
+            f"human-reviewed — {label_kind}):"
+        )
         print(
             f"  Embeddings-Only    (t={eb['threshold']:.2f}): "
             f"P={eb['precision']:.3f}  R={eb['recall']:.3f}  F1={eb['f1']:.3f}"
