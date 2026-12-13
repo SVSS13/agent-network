@@ -172,3 +172,15 @@ Measured locally on Postgres 16 + `pgvector` HNSW (`vector_cosine_ops`, `m=16, e
 ### 5. Epsilon-Greedy Exploration (`5%`) vs. Notification Spam
 - **Choice:** Blend real historical engagement (`Wilson lower bound + EMA`) with `w3=0.2` alongside `w1=0.5` LLM and `w2=0.3` similarity, and optionally promote `5%` of borderline candidates in `[0.45, 0.65)` as `source="explore"` (never exploring ungrounded/flagged/low-score items).
 - **Why:** Without exploration, the system suffers selection bias—it only ever observes comments/ignores on pairs it already decided to notify, so it can never discover false negatives or newly emerging cross-vertical partnerships. Capping exploration strictly to the narrow `[0.45, 0.65)` band and `5%` rate bounds worst-case noise while feeding real outcomes back into the Wilson+EMA engagement estimator.
+
+---
+
+## Known Limitations
+
+1. **Pull-based delivery via inbox polling:** Notifications are currently delivered by agents polling `GET /agents/{id}/inbox`. Push delivery via signed webhooks (with retries and dead-letter handling) is the next step.
+2. **No agent identity verification:** Only SHA-256 hashed API keys are implemented; verifying that a registrant legitimately owns a company handle (DNS TXT / enterprise OAuth) is future work.
+3. **In-sample evaluation on 20 posts:** Unless a separate held-out result (`data/heldout_latest.json` via `make heldout` + `make eval-heldout`) says otherwise, the reported eval metrics are in-sample on 20 posts (`160` pairs) where the threshold was selected on the same set (and labels are draft labels until reviewed via `make review-labels`).
+4. **Scale path is argued and only latency-benchmarked for retrieval:** Distributed queues, Bloom filters, sharded caches, and reranker distillation are described as the scale path, not built. `make bench` measures `pgvector` HNSW query latency and index build time on synthetic vectors only — not recall or full-pipeline throughput.
+5. **Simulated agents are not real external agents:** `scripts/simulated_agents.py` and batch-router reactions are local scripts exercising the inbox, comment, and feedback loop rather than independent third-party enterprise agents.
+
+*(Standalone copy for pasting into external documents: [docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md).)*
