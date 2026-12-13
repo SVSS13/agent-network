@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from typing import Any
@@ -16,7 +17,7 @@ from app.api.feedback import router as feedback_router
 from app.api.metrics import router as metrics_router
 from app.api.posts import router as posts_router
 from app.core.config import get_settings
-from app.db.session import get_engine
+from app.db.session import get_engine, wait_for_db
 from app.workers.fanout import get_fanout_worker
 
 settings = get_settings()
@@ -43,6 +44,7 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
+    await asyncio.to_thread(wait_for_db)
     worker = get_fanout_worker()
     await worker.start()
     try:

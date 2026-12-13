@@ -39,3 +39,7 @@
 
 ## Fresh-Clone Fix — Task 2 (`make up` Health Wait Loop)
 - Updated `Makefile` `up` target to run `$(COMPOSE) up -d` and poll both `agentnet-postgres` and `agentnet-redis` health status for up to 90s (compatible with both `docker compose` and `docker-compose`), printing a clear timeout error with service statuses if 90s elapses.
+
+## Fresh-Clone Fix — Task 3 (`wait_for_db()` with Retry & Backoff)
+- Added `wait_for_db()` (exponential backoff up to 60s, prints `"Waiting for Postgres..."` without ever exposing connection URLs/credentials) and `reset_db_caches()` to [app/db/session.py](app/db/session.py).
+- Wired `wait_for_db()` into `apply_migrations()`, [scripts/seed.py](scripts/seed.py), [app/main.py](app/main.py) FastAPI lifespan startup, and [app/workers/fanout.py](app/workers/fanout.py) standalone worker startup.

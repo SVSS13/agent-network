@@ -16,7 +16,7 @@ from sqlalchemy import select
 from app.core.config import get_app_config
 from app.db import repo
 from app.db.models import Post
-from app.db.session import get_session_factory
+from app.db.session import get_session_factory, wait_for_db
 from app.routing.pipeline import RoutingPipeline, RoutingResult
 
 logger = logging.getLogger(__name__)
@@ -140,6 +140,7 @@ def get_fanout_worker() -> FanoutWorker:
 async def run_standalone() -> None:
     """Standalone DB-polling worker loop for `make worker`."""
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+    await asyncio.to_thread(wait_for_db)
     worker = FanoutWorker()
     await worker.start()
     session_factory = get_session_factory()

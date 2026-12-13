@@ -19,7 +19,7 @@ sys.path.insert(0, str(PROJECT_ROOT))
 
 from app.db import repo  # noqa: E402
 from app.db.models import AgentProfile  # noqa: E402
-from app.db.session import apply_migrations, get_session_factory  # noqa: E402
+from app.db.session import apply_migrations, get_session_factory, wait_for_db  # noqa: E402
 from app.llm.embeddings import embed_missing_profiles  # noqa: E402
 
 
@@ -119,6 +119,7 @@ def main() -> int:
     )
     args = parser.parse_args()
 
+    wait_for_db()
     applied = apply_migrations()
     print(f"[OK]   Applied migrations: {', '.join(applied)}")
 
