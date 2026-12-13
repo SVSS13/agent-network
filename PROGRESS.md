@@ -77,3 +77,6 @@
 
 ## Final Wrap-Up — Task 3 (Word Document Update Sheet)
 - Created [docs/WORD_DOC_UPDATES.md](docs/WORD_DOC_UPDATES.md) with section-by-section exact copy-paste blocks covering the 60-test count, warm-cache setup-time sentence (`28.8 s`), eval caveat & `0 of 160` draft review status from `data/eval_latest.json`, held-out status (`not run yet`), retrieval latency benchmark table from `data/bench_latest.json` (marked synthetic vectors, latency only, not recall), and the full Known Limitations text.
+
+## Final Wrap-Up — Task 4 (Dashboard Demo Script)
+- Created [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md): a concise 2–3 minute screen-recording script with exact click paths and 1–2 sentence voiceover notes covering Admin Sign In, Compose (Swiggy Diwali), Routing Inspector funnel, "Why not Bajaj Auto?", prompt-injection test in Compose + Inspector, Feed comments, Metrics, and Eval page with caveats.
