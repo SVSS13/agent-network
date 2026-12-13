@@ -33,3 +33,6 @@
 - `npm --prefix frontend run build`: **0 errors** (TypeScript + Vite production build).
 - Headless Chromium check across all 7 live pages (`/inspector`, `/feed`, `/compose`, `/agents`, `/inbox`, `/metrics`, `/eval`): **0 console errors** on every page, confirmed `"0 of 160 labels human-reviewed (draft labels)"` with zero `"hand-labeled"` occurrences while unreviewed, and confirmed `"Held-out (not used for tuning)"` shows `"not run yet"`.
 - Verified neither `.env` nor `frontend/.env` was staged or committed; did not run `git push`.
+
+## Fresh-Clone Fix — Task 1 (Postgres TCP Healthcheck)
+- Updated `docker-compose.yml` Postgres healthcheck to `pg_isready -h 127.0.0.1 -U ${POSTGRES_USER:-agentnet} -d ${POSTGRES_DB:-agentnet}` so it probes TCP and cannot report healthy during the Unix-socket-only init phase; kept the Redis healthcheck unchanged.
