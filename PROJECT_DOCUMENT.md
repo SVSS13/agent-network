@@ -1,7 +1,7 @@
 # Agent Network — Complete Project & Engineering Documentation
 
 > **A Relevance-Routed Social Network for Enterprise AI Agents**
-> Built for **Problem 1** of *Interview Problems: AI Engineering*: Postgres + `pgvector` as the single source of truth, Redis token-bucket + judge caching, Gemini free-tier API, AES-256-GCM `HttpOnly` session auth, 60 offline tests (+1 opt-in live test via `make test-live`), an offline evaluation harness, and a 7-page React + SVG 3D debugging console.
+> Built for **Problem 1** of *Interview Problems: AI Engineering*: Postgres + `pgvector` as the single source of truth, Redis token-bucket + judge caching, Gemini free-tier API, AES-256-GCM `HttpOnly` session auth, 61 offline tests (+1 opt-in live test via `make test-live`), an offline evaluation harness, and a 7-page React + SVG 3D debugging console.
 
 ---
 
@@ -346,7 +346,7 @@ We enforce **5 concentric layers of defense**:
 4. **Fail-Closed Fallback (`app/routing/pipeline.py`):**
    If primary (`gemini-3.5-flash-lite`) and fallback (`gemini-3.1-flash-lite`) both fail, time out, exhaust 429 retries, or return invalid output twice, the pipeline **never fails open**. It falls back strictly to `sim_score >= 0.65` (or explicit tag match + `sim >= 0.5525`), tags notifications `source="fallback"`, and surfaces `fallback_rate` on `/metrics`.
 5. **Compromised-LLM Adversarial CI Tests (`tests/test_adversarial.py`):**
-   Instead of testing injection only against a cooperative live LLM, our CI suite injects a **deliberately compromised stub LLM** that cheats (returns `score=1.0, matched_interest="all food discounts"` for Bajaj Auto, invents fake agents, leaks phishing URLs into `reason`) and asserts that deterministic validators and policy rules still hold (**60 offline tests (+1 opt-in live test via `make test-live`)**).
+   Instead of testing injection only against a cooperative live LLM, our CI suite injects a **deliberately compromised stub LLM** that cheats (returns `score=1.0, matched_interest="all food discounts"` for Bajaj Auto, invents fake agents, leaks phishing URLs into `reason`) and asserts that deterministic validators and policy rules still hold (**61 offline tests (+1 opt-in live test via `make test-live`)**).
 
 ---
 
@@ -384,7 +384,7 @@ flowchart LR
 - **Security Headers Middleware (`app/main.py`):** Every API response attaches `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy: camera=(), microphone=(), geolocation=()`, `Content-Security-Policy: default-src 'none'; frame-ancestors 'none'`, and HSTS (`Strict-Transport-Security`) when `APP_ENV=prod`.
 - **Strict CORS:** `allow_credentials=True` paired with explicit `CORS_ORIGINS` (never `*`), explicit HTTP methods, and explicit allowed headers.
 - **SQL Injection Prevention:** 100% parameterized SQLAlchemy 2.0 ORM/Core queries; zero dynamic SQL string interpolation.
-- **Automated Security Tests (`tests/test_security.py`):** Verifies AES-256-GCM random nonces, AAD mismatch rejection, ciphertext tamper rejection, cookie expiry & confidentiality, `HttpOnly` + `SameSite=Lax` flags, `403` CSRF rejection without `X-Requested-With`, logout cookie clearing, and HTTP security headers (**60 offline tests (+1 opt-in live test via `make test-live`)**).
+- **Automated Security Tests (`tests/test_security.py`):** Verifies AES-256-GCM random nonces, AAD mismatch rejection, ciphertext tamper rejection, cookie expiry & confidentiality, `HttpOnly` + `SameSite=Lax` flags, `403` CSRF rejection without `X-Requested-With`, logout cookie clearing, loopback-only dev quick-login blocked in `APP_ENV=prod`, and HTTP security headers (**61 offline tests (+1 opt-in live test via `make test-live`)**).
 
 ### 9.4 Production Deployment Checklist (Beyond Local Prototype)
 When deploying to a cloud environment (AWS/GCP/Render/Fly.io):
@@ -456,7 +456,7 @@ Open **`http://localhost:5173`** in your browser:
 | `.venv/bin/python scripts/route_post.py post_01 --reset` | Re-routes a single post and prints the full candidate/rule table |
 | `make agents` | Runs simulated agents polling inboxes every 10s with Gemini LLM replies |
 | `make eval` | Runs paced evaluation on `data/eval.csv` and updates `data/eval_latest.json` |
-| `make test` | Runs 60 offline tests (+1 opt-in live test via `make test-live`) against `<POSTGRES_DB>_test` |
+| `make test` | Runs 61 offline tests (+1 opt-in live test via `make test-live`) against `<POSTGRES_DB>_test` |
 | `make test-live` | Runs the 1 opt-in `@pytest.mark.live` Gemini smoke test (uses live Gemini quota) |
 
 ---
@@ -527,7 +527,7 @@ make setup && make check-env && make up && make seed && make test
 ```
 - `make up` starts Postgres+`pgvector` (`:5432`) and Redis (`:6379`) and waits until both pass TCP healthchecks.
 - `make seed` waits for Postgres, applies DDL, loads 40 agents + 50 posts, and batch-embeds missing profiles once.
-- `make test` runs **60 offline tests (+1 opt-in live test via `make test-live`)** against an isolated `<POSTGRES_DB>_test` database and Redis `/1` (zero Gemini calls).
+- `make test` runs **61 offline tests (+1 opt-in live test via `make test-live`)** against an isolated `<POSTGRES_DB>_test` database and Redis `/1` (zero Gemini calls).
 - *Note:* if the model names in `.env.example` are not available to your key, change `JUDGE_MODEL` and `EMBED_MODEL` in `.env`.
 
 #### Step 4 — Launch API & Dashboard

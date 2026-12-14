@@ -1,6 +1,11 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
-import { useAdminLogin, useAdminLogout, useAuthStatus } from '../hooks/useAuth'
+import {
+  useAdminLogin,
+  useAdminLogout,
+  useAuthStatus,
+  useDevAdminLogin,
+} from '../hooks/useAuth'
 import { useHealth } from '../hooks/useMetrics'
 import { VectorMiniPulse } from './VectorLoader'
 
@@ -18,21 +23,47 @@ export function Layout() {
   const { data: health, isError } = useHealth()
   const { data: auth } = useAuthStatus()
   const loginMut = useAdminLogin()
+  const devLoginMut = useDevAdminLogin()
   const logoutMut = useAdminLogout()
   const location = useLocation()
 
   const [showLogin, setShowLogin] = useState(false)
   const [adminKeyInput, setAdminKeyInput] = useState('')
+  const [signedOutManually, setSignedOutManually] = useState(false)
+  const autoAttemptedRef = useRef(false)
+
+  // In direct localhost dev mode (APP_ENV=dev), establish an HttpOnly encrypted session cookie
+  // automatically so local evaluators never hit 401s or need to copy ADMIN_API_KEY from .env.
+  // Production (APP_ENV=prod) sets dev_quick_login=false and strictly requires ADMIN_API_KEY.
+  useEffect(() => {
+    if (
+      auth &&
+      !auth.authenticated &&
+      auth.dev_quick_login &&
+      !signedOutManually &&
+      !autoAttemptedRef.current &&
+      !devLoginMut.isPending
+    ) {
+      autoAttemptedRef.current = true
+      devLoginMut.mutate()
+    }
+  }, [auth, signedOutManually, devLoginMut])
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault()
     if (!adminKeyInput.trim()) return
     loginMut.mutate(adminKeyInput.trim(), {
       onSuccess: () => {
+        setSignedOutManually(false)
         setAdminKeyInput('')
         setShowLogin(false)
       },
     })
+  }
+
+  const handleLogout = () => {
+    setSignedOutManually(true)
+    logoutMut.mutate()
   }
 
   return (
@@ -97,7 +128,7 @@ export function Layout() {
             {auth?.authenticated ? (
               <button
                 type="button"
-                onClick={() => logoutMut.mutate()}
+                onClick={handleLogout}
                 title="Signed in via HttpOnly session cookie (click to sign out)"
                 className="rounded-full border border-sky-500/40 bg-sky-500/10 px-2.5 py-1 font-medium text-sky-200 hover:bg-sky-500/20"
               >
@@ -176,7 +207,24 @@ export function Layout() {
                 {loginMut.error instanceof Error ? loginMut.error.message : 'Sign-in failed'}
               </div>
             )}
-            <div className="flex justify-end gap-2">
+            <div className="flex flex-wrap items-center justify-end gap-2">
+              {auth?.dev_quick_login && (
+                <button
+                  type="button"
+                  disabled={devLoginMut.isPending}
+                  onClick={() =>
+                    devLoginMut.mutate(undefined, {
+                      onSuccess: () => {
+                        setSignedOutManually(false)
+                        setShowLogin(false)
+                      },
+                    })
+                  }
+                  className="mr-auto rounded-lg border border-sky-500/40 bg-sky-500/15 px-3 py-1.5 text-xs font-medium text-sky-200 hover:bg-sky-500/25 disabled:opacity-50"
+                >
+                  {devLoginMut.isPending ? 'Signing in…' : 'Local Dev Sign In'}
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => setShowLogin(false)}

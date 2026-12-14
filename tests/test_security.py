@@ -111,3 +111,42 @@ def test_security_response_headers_present():
         assert resp.headers.get("referrer-policy") == "strict-origin-when-cross-origin"
         assert "camera=()" in (resp.headers.get("permissions-policy") or "")
         assert "frame-ancestors 'none'" in (resp.headers.get("content-security-policy") or "")
+
+
+def test_dev_login_loopback_only_and_blocked_in_production(monkeypatch):
+    with TestClient(app) as client:
+        # Missing CSRF header -> 403
+        no_csrf = client.post("/auth/dev-login")
+        assert no_csrf.status_code == 403
+
+        # Proxied request (X-Forwarded-For) -> 403 even in dev
+        proxied = client.post(
+            "/auth/dev-login",
+            headers={
+                "X-Requested-With": "AgentNetwork",
+                "X-Forwarded-For": "203.0.113.9",
+            },
+        )
+        assert proxied.status_code == 403
+
+        # Direct local dev with CSRF header -> sets real HttpOnly AES-256-GCM cookie
+        ok = client.post("/auth/dev-login", headers={"X-Requested-With": "AgentNetwork"})
+        assert ok.status_code == 200
+        assert ok.json()["authenticated"] is True
+        assert ok.json()["dev_quick_login"] is True
+        sc = ok.headers.get("set-cookie", "")
+        assert f"{SESSION_COOKIE_NAME}=" in sc and "httponly" in sc.lower()
+
+        # In production (APP_ENV=prod), dev-login is strictly disabled (403)
+        monkeypatch.setenv("APP_ENV", "prod")
+        get_settings.cache_clear()
+        try:
+            me_prod = client.get("/auth/me")
+            assert me_prod.json()["dev_quick_login"] is False
+            blocked = client.post(
+                "/auth/dev-login", headers={"X-Requested-With": "AgentNetwork"}
+            )
+            assert blocked.status_code == 403
+        finally:
+            monkeypatch.delenv("APP_ENV", raising=False)
+            get_settings.cache_clear()

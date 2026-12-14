@@ -19,6 +19,7 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 
 # Brute-force protection on login (10 attempts burst, 5/min refill per client IP)
 _login_limiter = TokenBucket(capacity=10, refill_per_second=5.0 / 60.0)
+_LOOPBACK_HOSTS = frozenset({"127.0.0.1", "::1", "localhost", "testclient"})
 
 
 class LoginRequest(BaseModel):
@@ -29,6 +30,37 @@ class AuthStatusResponse(BaseModel):
     authenticated: bool
     role: str | None = None
     storage: str = "httponly_aes256gcm_cookie"
+    dev_quick_login: bool = False
+
+
+def _is_local_dev_request(request: Request) -> bool:
+    """Allow zero-friction local dev session minting ONLY on direct loopback in APP_ENV=dev."""
+    settings = get_settings()
+    if settings.is_production or settings.app_env.strip().lower() != "dev":
+        return False
+    if request.headers.get("x-forwarded-for"):
+        return False
+    client_host = request.client.host if request.client else ""
+    return client_host in _LOOPBACK_HOSTS
+
+
+def _set_admin_session_cookie(response: Response) -> None:
+    settings = get_settings()
+    token = mint_session_cookie(
+        subject="dashboard_admin",
+        role="admin",
+        master_secret=settings.encryption_master_secret,
+        ttl_seconds=settings.session_ttl_seconds,
+    )
+    response.set_cookie(
+        key=SESSION_COOKIE_NAME,
+        value=token,
+        max_age=settings.session_ttl_seconds,
+        httponly=True,
+        secure=settings.is_production,
+        samesite="lax",
+        path="/",
+    )
 
 
 @router.post("/login", response_model=AuthStatusResponse)
@@ -52,26 +84,36 @@ def admin_login(
             detail="Invalid admin key",
         )
 
-    token = mint_session_cookie(
-        subject="dashboard_admin",
+    _set_admin_session_cookie(response)
+    return AuthStatusResponse(
+        authenticated=True,
         role="admin",
-        master_secret=settings.encryption_master_secret,
-        ttl_seconds=settings.session_ttl_seconds,
+        dev_quick_login=_is_local_dev_request(request),
     )
-    response.set_cookie(
-        key=SESSION_COOKIE_NAME,
-        value=token,
-        max_age=settings.session_ttl_seconds,
-        httponly=True,
-        secure=settings.is_production,
-        samesite="lax",
-        path="/",
-    )
-    return AuthStatusResponse(authenticated=True, role="admin")
+
+
+@router.post("/dev-login", response_model=AuthStatusResponse)
+def admin_dev_login(
+    request: Request,
+    response: Response,
+) -> AuthStatusResponse:
+    """Mint an HttpOnly AES-256-GCM admin cookie for direct localhost dev sessions only."""
+    if not _is_local_dev_request(request):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Local dev quick login is disabled outside direct localhost dev mode.",
+        )
+    if request.headers.get("x-requested-with") != "AgentNetwork":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Missing CSRF protection header (X-Requested-With: AgentNetwork).",
+        )
+    _set_admin_session_cookie(response)
+    return AuthStatusResponse(authenticated=True, role="admin", dev_quick_login=True)
 
 
 @router.post("/logout", response_model=AuthStatusResponse)
-def admin_logout(response: Response) -> AuthStatusResponse:
+def admin_logout(request: Request, response: Response) -> AuthStatusResponse:
     settings = get_settings()
     response.delete_cookie(
         key=SESSION_COOKIE_NAME,
@@ -80,19 +122,25 @@ def admin_logout(response: Response) -> AuthStatusResponse:
         samesite="lax",
         path="/",
     )
-    return AuthStatusResponse(authenticated=False, role=None)
+    return AuthStatusResponse(
+        authenticated=False,
+        role=None,
+        dev_quick_login=_is_local_dev_request(request),
+    )
 
 
 @router.get("/me", response_model=AuthStatusResponse)
 def admin_me(
+    request: Request,
     session_cookie: str | None = Cookie(default=None, alias=SESSION_COOKIE_NAME),
 ) -> AuthStatusResponse:
+    dev_quick = _is_local_dev_request(request)
     if not session_cookie:
-        return AuthStatusResponse(authenticated=False, role=None)
+        return AuthStatusResponse(authenticated=False, role=None, dev_quick_login=dev_quick)
     settings = get_settings()
     data = verify_session_cookie(
         session_cookie, master_secret=settings.encryption_master_secret
     )
     if data and data.get("role") == "admin":
-        return AuthStatusResponse(authenticated=True, role="admin")
-    return AuthStatusResponse(authenticated=False, role=None)
+        return AuthStatusResponse(authenticated=True, role="admin", dev_quick_login=dev_quick)
+    return AuthStatusResponse(authenticated=False, role=None, dev_quick_login=dev_quick)

@@ -11,11 +11,11 @@ Use the exact copy-paste blocks below to bring your hand-edited Word document in
 - **Section 12 — 5-Minute Interviewer Evaluation Checklist** (Row 5)
 
 **Exact copy-paste text:**
-- **Cover KPI card headline:** `60 / 60 Pass`
-- **Cover KPI card subtext:** `60 offline tests (+1 opt-in live test via make test-live)`
+- **Cover KPI card headline:** `61 / 61 Pass`
+- **Cover KPI card subtext:** `61 offline tests (+1 opt-in live test via make test-live)`
 - **Inline / checklist wording:**
 ```text
-60 offline tests (+1 opt-in live test via `make test-live`), running against an isolated `<POSTGRES_DB>_test` database and Redis `/1` with zero Gemini API calls by default.
+61 offline tests (+1 opt-in live test via `make test-live`), running against an isolated `<POSTGRES_DB>_test` database and Redis `/1` with zero Gemini API calls by default.
 ```
 
 ---
@@ -33,7 +33,7 @@ If the model names in `.env.example` are not available to your key, change `JUDG
 
 **Updated Step 3 & Step 4 commands (Section 12):**
 ```bash
-# 3. Install deps, check env, start Postgres+Redis (waits for TCP healthcheck), seed, and run 60 offline tests
+# 3. Install deps, check env, start Postgres+Redis (waits for TCP healthcheck), seed, and run 61 offline tests
 make setup && make check-env && make up && make seed && make test
 
 # 4. Launch API + Dashboard (route_post.py is optional and uses live Gemini quota)

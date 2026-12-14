@@ -84,3 +84,8 @@
 ## Final Wrap-Up — Task 5 (Final Hygiene, Secret Scan, Tests & Build)
 - Confirmed `git status --short` clean, `0` `.env` files in `git ls-files`, `0` hits for `GEMINI_API_KEY` / `POSTGRES_PASSWORD` / `ADMIN_API_KEY` across all tracked files and `git log --all -S`, and `0` hits for `git grep -I -l AIza`.
 - Verified `make test`: **60 passed, 1 deselected** (`1.71s`) and `npm --prefix frontend run build`: **0 errors** (`277ms`).
+
+## Local Dev Auto-Session Fix (Zero-Friction for Local Evaluators, Locked Down in Prod)
+- Added loopback-only `POST /auth/dev-login` (gated strictly to direct localhost + `APP_ENV=dev`, rejecting `X-Forwarded-For`, missing `X-Requested-With: AgentNetwork`, and any non-dev `APP_ENV` with `403`) in [app/api/auth.py](app/api/auth.py), minting the exact same `HttpOnly`, `SameSite=Lax`, AES-256-GCM encrypted session cookie.
+- Wired automatic dev session minting on mount in [frontend/src/components/Layout.tsx](frontend/src/components/Layout.tsx) (respecting manual sign-out and offering a "Local Dev Sign In" button when signed out) so local users and interviewers never hit 401 errors or need to copy `ADMIN_API_KEY`, with zero secrets in browser JS or `localStorage`.
+- Added security test `test_dev_login_loopback_only_and_blocked_in_production` in [tests/test_security.py](tests/test_security.py) (**61 passed, 1 deselected**) and updated docs (`README.md`, `PROJECT_DOCUMENT.md`, `docs/WORD_DOC_UPDATES.md`).

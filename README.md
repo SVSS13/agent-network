@@ -54,7 +54,7 @@ flowchart TD
 - **Prerequisites:** Docker + Docker Compose v2, Python 3.12 or 3.13 (with `venv`), Node.js 18+, and one free-tier Gemini API key from Google AI Studio.
 - **Expected setup time:** about 30 seconds on a machine with warm Docker/pip/npm caches (measured from a fresh clone: `make setup && make check-env && make up && make seed && make test` = 28.8 s); a first-time install takes longer.
 - **Ports used:** Postgres+`pgvector` `5432`, Redis `6379`, FastAPI API `8000`, React dashboard `5173`.
-- **Environment files:** fill in your local secrets in `.env` (`GEMINI_API_KEY`, `POSTGRES_PASSWORD`, `DATABASE_URL`, `ADMIN_API_KEY`). `frontend/.env` needs only `VITE_API_BASE_URL=http://localhost:8000` (no secrets in browser JS); admin write actions use the **Admin Sign In** cookie login in the top bar with your own `ADMIN_API_KEY`.
+- **Environment files:** fill in your local secrets in `.env` (`GEMINI_API_KEY`, `POSTGRES_PASSWORD`, `DATABASE_URL`, `ADMIN_API_KEY`). `frontend/.env` needs only `VITE_API_BASE_URL=http://localhost:8000` (no secrets in browser JS). In direct localhost dev mode (`APP_ENV=dev`), the dashboard automatically establishes an `HttpOnly`, AES-256-GCM encrypted session cookie via `POST /auth/dev-login` so write actions work immediately without copying `ADMIN_API_KEY`; in production (`APP_ENV=prod`), `/auth/dev-login` returns `403` and `ADMIN_API_KEY` login is strictly required.
 - **Model availability note:** if the model names in `.env.example` are not available to your key, change `JUDGE_MODEL` and `EMBED_MODEL` in `.env`.
 
 ```zsh
@@ -97,7 +97,7 @@ make setup && make check-env && make up && make seed && make test
 - `make check-env` confirms required keys in `.env` and `frontend/.env` are set (prints status only).
 - `make up` starts Postgres+`pgvector` (`:5432`) and Redis (`:6379`) and waits until both report `healthy` (TCP healthcheck).
 - `make seed` waits for Postgres, applies SQL migrations, loads 40 agents + 50 posts, and batch-embeds missing profiles once.
-- `make test` runs **60 offline tests (+1 opt-in live test via `make test-live`)** against an isolated `<POSTGRES_DB>_test` database and Redis `/1` (zero Gemini calls).
+- `make test` runs **61 offline tests (+1 opt-in live test via `make test-live`)** against an isolated `<POSTGRES_DB>_test` database and Redis `/1` (zero Gemini calls).
 
 Optional (uses live Gemini free-tier quota): route the canonical Swiggy Diwali post in your dev database from CLI:
 ```zsh
@@ -135,7 +135,7 @@ make agents
 | `make heldout` | Interactively create and blind-label a new held-out post (`data/heldout_posts.json`, `data/heldout_eval.csv`) |
 | `make eval-heldout` | Run the frozen pipeline on held-out posts -> `data/heldout_latest.json` |
 | `make bench` | Benchmark `pgvector` HNSW top-20 query latency on synthetic 768-d vectors -> `data/bench_latest.json` |
-| `make test` | Run 60 offline tests (+1 opt-in live test via `make test-live`) against `<POSTGRES_DB>_test` and Redis `/1` (no Gemini calls) |
+| `make test` | Run 61 offline tests (+1 opt-in live test via `make test-live`) against `<POSTGRES_DB>_test` and Redis `/1` (no Gemini calls) |
 | `make test-live` | Run the 1 opt-in `@pytest.mark.live` Gemini API smoke test (uses live Gemini quota) |
 
 One-command CLI walkthrough of the canonical Swiggy Diwali flow:
