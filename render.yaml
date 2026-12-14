@@ -9,6 +9,7 @@ services:
     plan: free
     region: singapore
     branch: main
+    autoDeploy: true
     buildCommand: pip install --upgrade pip && pip install -r requirements.txt
     startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT --workers 1
     healthCheckPath: /health
@@ -17,6 +18,10 @@ services:
         value: "3.13.12"
       - key: APP_ENV
         value: prod
+      - key: DEMO_MODE
+        value: "true"
+      - key: COOKIE_SAMESITE
+        value: lax
       - key: LOG_LEVEL
         value: INFO
       - key: LLM_PROVIDER
