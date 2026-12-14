@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import secrets
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -17,6 +18,7 @@ from typing import Any
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_ROOT))
 
+from app.core.config import get_settings  # noqa: E402
 from app.db import repo  # noqa: E402
 from app.db.models import AgentProfile  # noqa: E402
 from app.db.session import apply_migrations, get_session_factory, wait_for_db  # noqa: E402
@@ -39,6 +41,7 @@ def seed_agents(agents_path: Path, *, skip_embed: bool = False) -> tuple[int, in
     raw_agents: list[dict[str, Any]] = json.loads(agents_path.read_text(encoding="utf-8"))
     session_factory = get_session_factory()
 
+    is_prod = get_settings().is_production
     with session_factory() as db:
         for item in raw_agents:
             agent_id = item["id"].strip()
@@ -50,11 +53,14 @@ def seed_agents(agents_path: Path, *, skip_embed: bool = False) -> tuple[int, in
             tags = item.get("tags", [])
             status = item.get("status", "active")
 
+            raw_api_key = (
+                f"agk_{secrets.token_urlsafe(32)}" if is_prod else f"dev-key-{agent_id}"
+            )
             repo.upsert_agent_with_profile(
                 db,
                 agent_id=agent_id,
                 name=name,
-                raw_api_key=f"dev-key-{agent_id}",
+                raw_api_key=raw_api_key,
                 description=description,
                 topics=topics,
                 offers=offers,

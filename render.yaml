@@ -1,0 +1,51 @@
+# Render Free Blueprint for Agent Network (FastAPI + embedded FanoutWorker in 1 process)
+# Zero-cost configuration: plan: free, single worker (--workers 1) so in-process asyncio.Queue works.
+# Never commit real secret values here (all secrets have sync: false and are set in Render Dashboard).
+
+services:
+  - type: web
+    name: agent-network-api
+    runtime: python
+    plan: free
+    region: singapore
+    branch: main
+    buildCommand: pip install --upgrade pip && pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT --workers 1
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.13.12"
+      - key: APP_ENV
+        value: prod
+      - key: LOG_LEVEL
+        value: INFO
+      - key: LLM_PROVIDER
+        value: gemini
+      - key: JUDGE_MODEL
+        value: gemini-3.5-flash-lite
+      - key: JUDGE_FALLBACK_MODEL
+        value: gemini-3.1-flash-lite
+      - key: EMBED_MODEL
+        value: gemini-embedding-001
+      - key: EMBED_DIM
+        value: "768"
+      - key: SESSION_TTL_SECONDS
+        value: "28800"
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: POSTGRES_USER
+        sync: false
+      - key: POSTGRES_PASSWORD
+        sync: false
+      - key: POSTGRES_DB
+        sync: false
+      - key: REDIS_URL
+        sync: false
+      - key: ADMIN_API_KEY
+        sync: false
+      - key: DATA_ENCRYPTION_KEY
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false

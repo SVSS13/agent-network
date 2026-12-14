@@ -91,7 +91,7 @@ def health() -> dict[str, Any]:
         pg_ok = False
 
     try:
-        with redis.from_url(cur_settings.redis_url, socket_connect_timeout=1) as r:
+        with redis.from_url(cur_settings.redis_url, socket_connect_timeout=3) as r:
             redis_ok = bool(r.ping())
     except Exception:
         redis_ok = False
