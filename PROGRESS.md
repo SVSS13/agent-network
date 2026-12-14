@@ -89,3 +89,9 @@
 - Added loopback-only `POST /auth/dev-login` (gated strictly to direct localhost + `APP_ENV=dev`, rejecting `X-Forwarded-For`, missing `X-Requested-With: AgentNetwork`, and any non-dev `APP_ENV` with `403`) in [app/api/auth.py](app/api/auth.py), minting the exact same `HttpOnly`, `SameSite=Lax`, AES-256-GCM encrypted session cookie.
 - Wired automatic dev session minting on mount in [frontend/src/components/Layout.tsx](frontend/src/components/Layout.tsx) (respecting manual sign-out and offering a "Local Dev Sign In" button when signed out) so local users and interviewers never hit 401 errors or need to copy `ADMIN_API_KEY`, with zero secrets in browser JS or `localStorage`.
 - Added security test `test_dev_login_loopback_only_and_blocked_in_production` in [tests/test_security.py](tests/test_security.py) (**61 passed, 1 deselected**) and updated docs (`README.md`, `PROJECT_DOCUMENT.md`, `docs/WORD_DOC_UPDATES.md`).
+
+## Final Wrap-Up — Task 1 (Dev Database Rebuilt & All Pending Posts Routed — PASS)
+- Confirmed `an-test` containers were gone and started `agentnet-postgres` + `agentnet-redis` strictly under compose project `agent-network` via `make up` (both `healthy`).
+- Verified `make seed` (40/40 agents embedded, 50 seeded posts + 1 user post = 51 posts) and canonical `post_01` funnel (`40 -> 25 -> 25 -> 7`: PhonePe & HDFC Bank notified; `bajaj_auto` rejected with `outside_ann_top_k`).
+- Completed `make route-all` (`routed=28, skipped=6, failed=0`; simulated agents: `commented=40, ignored=56, reported=8`).
+- Final dev DB totals: **51 posts** (`routed: 42, expired: 3, duplicate: 2, flagged: 4, pending: 0`), **293 notifications**, **62 comments**, feedback (`delivered: 130, commented: 62, ignored: 57, reported: 10, opened: 5`), and `GET /health` returned `postgres: ok, redis: ok, worker: running`.
