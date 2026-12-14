@@ -34,8 +34,10 @@ class AuthStatusResponse(BaseModel):
 
 
 def _is_local_dev_request(request: Request) -> bool:
-    """Allow zero-friction local dev session minting ONLY on direct loopback in APP_ENV=dev."""
+    """Allow zero-friction session minting in direct localhost dev mode OR explicit DEMO_MODE=true."""
     settings = get_settings()
+    if settings.demo_mode:
+        return True
     if settings.is_production or settings.app_env.strip().lower() != "dev":
         return False
     if request.headers.get("x-forwarded-for"):
@@ -46,6 +48,7 @@ def _is_local_dev_request(request: Request) -> bool:
 
 def _set_admin_session_cookie(response: Response) -> None:
     settings = get_settings()
+    samesite = settings.effective_cookie_samesite
     token = mint_session_cookie(
         subject="dashboard_admin",
         role="admin",
@@ -57,8 +60,8 @@ def _set_admin_session_cookie(response: Response) -> None:
         value=token,
         max_age=settings.session_ttl_seconds,
         httponly=True,
-        secure=settings.is_production,
-        samesite="lax",
+        secure=settings.is_production or samesite == "none",
+        samesite=samesite,
         path="/",
     )
 
@@ -115,11 +118,12 @@ def admin_dev_login(
 @router.post("/logout", response_model=AuthStatusResponse)
 def admin_logout(request: Request, response: Response) -> AuthStatusResponse:
     settings = get_settings()
+    samesite = settings.effective_cookie_samesite
     response.delete_cookie(
         key=SESSION_COOKIE_NAME,
         httponly=True,
-        secure=settings.is_production,
-        samesite="lax",
+        secure=settings.is_production or samesite == "none",
+        samesite=samesite,
         path="/",
     )
     return AuthStatusResponse(
@@ -134,13 +138,14 @@ def admin_me(
     request: Request,
     session_cookie: str | None = Cookie(default=None, alias=SESSION_COOKIE_NAME),
 ) -> AuthStatusResponse:
-    dev_quick = _is_local_dev_request(request)
-    if not session_cookie:
-        return AuthStatusResponse(authenticated=False, role=None, dev_quick_login=dev_quick)
     settings = get_settings()
-    data = verify_session_cookie(
-        session_cookie, master_secret=settings.encryption_master_secret
-    )
-    if data and data.get("role") == "admin":
-        return AuthStatusResponse(authenticated=True, role="admin", dev_quick_login=dev_quick)
+    dev_quick = _is_local_dev_request(request)
+    if session_cookie:
+        data = verify_session_cookie(
+            session_cookie, master_secret=settings.encryption_master_secret
+        )
+        if data and data.get("role") == "admin":
+            return AuthStatusResponse(authenticated=True, role="admin", dev_quick_login=dev_quick)
+    if settings.demo_mode and request.headers.get("x-requested-with") == "AgentNetwork":
+        return AuthStatusResponse(authenticated=True, role="admin", dev_quick_login=True)
     return AuthStatusResponse(authenticated=False, role=None, dev_quick_login=dev_quick)

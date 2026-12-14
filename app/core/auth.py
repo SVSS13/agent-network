@@ -57,6 +57,13 @@ def _extract_agent_key(x_api_key: str | None, authorization: str | None) -> str 
     return None
 
 
+def _is_demo_mode_request(request: Request) -> bool:
+    """Allow CORS-protected dashboard writes ONLY when DEMO_MODE=true is explicitly enabled."""
+    return bool(
+        get_settings().demo_mode and request.headers.get("x-requested-with") == "AgentNetwork"
+    )
+
+
 def require_admin(
     request: Request,
     x_admin_key: str | None = Header(default=None, alias="X-Admin-Key"),
@@ -65,6 +72,8 @@ def require_admin(
     if _verify_cookie_admin(request, session_cookie):
         return AuthContext(is_admin=True, agent=None, via_cookie=True)
     if _is_valid_admin_key(x_admin_key):
+        return AuthContext(is_admin=True, agent=None, via_cookie=False)
+    if _is_demo_mode_request(request):
         return AuthContext(is_admin=True, agent=None, via_cookie=False)
     raise HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
@@ -90,6 +99,9 @@ def require_agent_or_admin(
         agent = repo.get_agent_by_api_key(db, raw_agent_key)
         if agent is not None:
             return AuthContext(is_admin=False, agent=agent, via_cookie=False)
+
+    if _is_demo_mode_request(request):
+        return AuthContext(is_admin=True, agent=None, via_cookie=False)
 
     raise HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,

@@ -137,8 +137,9 @@ def test_dev_login_loopback_only_and_blocked_in_production(monkeypatch):
         sc = ok.headers.get("set-cookie", "")
         assert f"{SESSION_COOKIE_NAME}=" in sc and "httponly" in sc.lower()
 
-        # In production (APP_ENV=prod), dev-login is strictly disabled (403)
+        # In production (APP_ENV=prod, default DEMO_MODE=false), dev-login is strictly disabled (403)
         monkeypatch.setenv("APP_ENV", "prod")
+        monkeypatch.setenv("DEMO_MODE", "false")
         get_settings.cache_clear()
         try:
             me_prod = client.get("/auth/me")
@@ -147,6 +148,21 @@ def test_dev_login_loopback_only_and_blocked_in_production(monkeypatch):
                 "/auth/dev-login", headers={"X-Requested-With": "AgentNetwork"}
             )
             assert blocked.status_code == 403
+
+            # With explicit DEMO_MODE=true on a hosted demo, cross-domain SameSite=none + Secure cookie works
+            monkeypatch.setenv("DEMO_MODE", "true")
+            get_settings.cache_clear()
+            demo_ok = client.post(
+                "/auth/dev-login",
+                headers={
+                    "X-Requested-With": "AgentNetwork",
+                    "X-Forwarded-For": "203.0.113.9",
+                },
+            )
+            assert demo_ok.status_code == 200
+            sc_prod = demo_ok.headers.get("set-cookie", "").lower()
+            assert "samesite=none" in sc_prod and "secure" in sc_prod and "httponly" in sc_prod
         finally:
             monkeypatch.delenv("APP_ENV", raising=False)
+            monkeypatch.delenv("DEMO_MODE", raising=False)
             get_settings.cache_clear()

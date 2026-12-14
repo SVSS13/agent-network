@@ -48,6 +48,8 @@ class Settings(BaseSettings):
     admin_api_key: SecretStr = Field(..., alias="ADMIN_API_KEY")
     data_encryption_key: SecretStr | None = Field(default=None, alias="DATA_ENCRYPTION_KEY")
     session_ttl_seconds: int = Field(default=28800, alias="SESSION_TTL_SECONDS")
+    demo_mode: bool = Field(default=False, alias="DEMO_MODE")
+    cookie_samesite: str = Field(default="", alias="COOKIE_SAMESITE")
 
     @field_validator("llm_provider")
     @classmethod
@@ -104,6 +106,13 @@ class Settings(BaseSettings):
     @property
     def is_production(self) -> bool:
         return self.app_env.strip().lower() in ("prod", "production")
+
+    @property
+    def effective_cookie_samesite(self) -> str:
+        raw = self.cookie_samesite.strip().lower()
+        if raw in ("lax", "strict", "none"):
+            return raw
+        return "none" if self.is_production else "lax"
 
 
 @lru_cache(maxsize=1)

@@ -95,3 +95,8 @@
 - Verified `make seed` (40/40 agents embedded, 50 seeded posts + 1 user post = 51 posts) and canonical `post_01` funnel (`40 -> 25 -> 25 -> 7`: PhonePe & HDFC Bank notified; `bajaj_auto` rejected with `outside_ann_top_k`).
 - Completed `make route-all` (`routed=28, skipped=6, failed=0`; simulated agents: `commented=40, ignored=56, reported=8`).
 - Final dev DB totals: **51 posts** (`routed: 42, expired: 3, duplicate: 2, flagged: 4, pending: 0`), **293 notifications**, **62 comments**, feedback (`delivered: 130, commented: 62, ignored: 57, reported: 10, opened: 5`), and `GET /health` returned `postgres: ok, redis: ok, worker: running`.
+
+## Hosted Public Demo Support (`DEMO_MODE` & Cross-Domain `SameSite=None`)
+- Added opt-in `DEMO_MODE=false` (default) and `COOKIE_SAMESITE` (defaults to `none` with `Secure=True` in `APP_ENV=prod` for cross-domain HTTPS frontends, `lax` in `dev`) in [app/core/config.py](app/core/config.py) and [.env.example](.env.example).
+- Updated [app/api/auth.py](app/api/auth.py) and [app/core/auth.py](app/core/auth.py) so hosted public demo deployments with `DEMO_MODE=true` work seamlessly across cross-domain frontends and strict third-party-cookie browsers (Brave/Safari) via CORS-protected `X-Requested-With: AgentNetwork`, while default `DEMO_MODE=false` stays locked down in `APP_ENV=prod`.
+- Extended `test_dev_login_loopback_only_and_blocked_in_production` in [tests/test_security.py](tests/test_security.py) (**61 passed, 1 deselected**).
